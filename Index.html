@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050816" />
+  <title>LEVEL UP: FORTUNA — A Jornada dos Juros Compostos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050816'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23facc15' stroke='%23b45309' stroke-width='4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='26' fill='%2378350f'%3E%24%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050816;
+      --panel: rgba(15, 23, 52, 0.95);
+      --border: #facc15;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: #03050e; color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+    #app {
+      display: flex; flex-direction: column; width: 100%; height: 100dvh;
+      max-width: 960px; margin: 0 auto; background: var(--bg);
+      position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+    }
+
+    /* COMPACT HUD BAR */
+    #hud {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 4px; padding: 5px 8px; background: #0a1024; border-bottom: 2px solid #1e293b;
+      font-size: 10px; z-index: 15; flex-shrink: 0;
+    }
+    .hud-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .hud-pill {
+      background: #141e3c; border: 1.5px solid #334155; border-radius: 7px;
+      padding: 3px 7px; white-space: nowrap; font-weight: 800; font-size: 10px;
+      font-family: 'Orbitron', sans-serif; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .hud-gold { border-color: var(--gold); color: var(--gold); }
+    .hud-green { border-color: var(--green); color: #86efac; }
+    .hud-red { border-color: var(--red); color: #fca5a5; }
+    .hud-relic { border-color: var(--blue); color: #bae6fd; }
+    .icon-btn {
+      background: #141e3c; color: #fff; border: 1.5px solid #475569; border-radius: 7px;
+      padding: 4px 7px; font-size: 12px; cursor: pointer; line-height: 1;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* STAGE VIEWPORT */
+    #stage-wrap {
+      position: relative; flex: 1 1 auto; width: 100%; min-height: 0;
+      background: #02040b; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    #gameCanvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* ERGONOMIC VIRTUAL GAMEPAD */
+    #controls {
+      display: none; justify-content: space-between; align-items: center;
+      padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #0f172a 0%, #050816 100%);
+      border-top: 2px solid #1e293b; flex-shrink: 0; z-index: 12; touch-action: none;
+    }
+    #dpad-zone {
+      position: relative; width: 142px; height: 142px; touch-action: none;
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: 4px; padding: 2px;
+    }
+    .dpad-btn {
+      border-radius: 10px; border: 2px solid #64748b;
+      background: linear-gradient(180deg, #334155, #1e293b); color: #fff;
+      font-size: 16px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 #0f172a; pointer-events: none;
+    }
+    .dpad-btn.active { background: linear-gradient(180deg, #38bdf8, #0284c7); border-color: #bae6fd; transform: scale(0.95); }
+    .dpad-center { border-radius: 50%; background: #0f172a; border: 2px solid #334155; pointer-events: none; }
+    .action-group { display: flex; align-items: center; gap: 14px; }
+    .btn-round {
+      width: 68px; height: 68px; border-radius: 50%; border: 3px solid #fff;
+      color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.65); cursor: pointer; touch-action: none;
+    }
+    .btn-round.active, .btn-round:active { transform: translateY(2px) scale(0.96); filter: brightness(1.2); }
+    .btn-a { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #fca5a5; }
+    .btn-b { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #93c5fd; }
+    .ctrl-sub { font-size: 8px; font-weight: 700; margin-top: 2px; opacity: 0.9; }
+    .ctrl-hint { font-size: 10px; color: #64748b; text-align: center; line-height: 1.5; display: none; }
+    @media (min-width: 720px) { .ctrl-hint { display: block; } }
+
+    /* OVERLAYS & MODALS */
+    .overlay {
+      position: absolute; inset: 0; background: rgba(4, 7, 20, 0.95);
+      z-index: 30; display: none; flex-direction: column; align-items: center;
+      justify-content: flex-start; padding: 10px; overflow-y: auto; touch-action: pan-y;
+    }
+    .overlay.visible { display: flex; }
+    .glass-box {
+      width: 100%; max-width: 780px; background: var(--panel);
+      border: 2.5px solid var(--border); border-radius: 16px; padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75); margin: auto 0;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif; font-weight: 900; text-align: center;
+      color: var(--gold); font-size: clamp(16px, 4.5vw, 26px);
+      text-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(0, 0, 0, 0.8); margin: 2px 0 4px;
+    }
+    .sub {
+      text-align: center; font-size: clamp(11px, 2.6vw, 13px); color: #bae6fd;
+      line-height: 1.45; margin-bottom: 12px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px;
+      padding: 10px 14px; border-radius: 10px; border: 2px solid #fff; cursor: pointer;
+      color: #fff; background: #2563eb; box-shadow: 0 4px 0 #1e3a8a;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-green { background: #16a34a; border-color: #86efac; box-shadow: 0 4px 0 #14532d; }
+    .btn-gold { background: #d97706; border-color: #fde047; box-shadow: 0 4px 0 #78350f; }
+    .btn-red { background: #dc2626; border-color: #fca5a5; box-shadow: 0 4px 0 #7f1d1d; }
+    .btn-purple { background: #7e22ce; border-color: #d8b4fe; box-shadow: 0 4px 0 #3b0764; }
+    .btn-gray { background: #334155; border-color: #94a3b8; box-shadow: 0 4px 0 #0f172a; }
+    .btn-sm { font-size: 10px; padding: 7px 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+
+    /* CHARACTER GRID */
+    .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (min-width: 640px) { .char-grid { grid-template-columns: repeat(4, 1fr); } }
+    .char-card {
+      background: #0b122b; border: 2px solid #334155; border-radius: 12px;
+      padding: 8px 6px; text-align: center; cursor: pointer; transition: transform 0.12s;
+    }
+    .char-card.selected {
+      border-color: var(--gold); background: #172554;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35); transform: translateY(-2px);
+    }
+    .char-preview { width: 64px; height: 64px; margin: 0 auto 4px; display: block; }
+    .char-name { font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 900; color: #fff; }
+    .char-meta { font-size: 10px; color: var(--gold); margin: 2px 0; font-weight: 700; }
+    .char-cheer { font-size: 9px; color: #86efac; font-weight: 700; }
+    .char-relic { margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 9px; color: #bae6fd; font-weight: 700; }
+
+    /* MENTOR & REPORT BOXES */
+    .mentor-box {
+      display: flex; gap: 10px; align-items: center; background: #0b122b;
+      border: 2px solid #38bdf8; border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .mentor-avatar { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid #94a3b8; border-radius: 10px; }
+    .mentor-name { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--gold); margin-bottom: 3px; }
+    .mentor-text { font-size: 12px; color: #e2e8f0; line-height: 1.45; }
+
+    .cheer-banner {
+      text-align: center; background: linear-gradient(90deg, #1e3a8a, #7e22ce, #1e3a8a);
+      border: 2px solid var(--gold); border-radius: 10px; padding: 8px;
+      color: var(--gold); font-family: 'Orbitron', sans-serif; font-weight: 900;
+      font-size: clamp(12px, 3.2vw, 16px); margin-bottom: 10px;
+    }
+    .report-box {
+      background: #0a1024; border: 1.5px solid #334155; border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; line-height: 1.5; margin-bottom: 10px;
+    }
+    .rep-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px dashed #1e293b; padding: 3px 0; }
+    .rep-row:last-child { border-bottom: none; }
+    .pos { color: #4ade80; } .neg { color: #f87171; } .neu { color: #fde047; } .cyan { color: #38bdf8; }
+
+    /* EFFICIENCY CARD */
+    .eff-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+      border: 2px solid #38bdf8; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .eff-bar-track {
+      width: 100%; height: 14px; background: #0f172a; border-radius: 999px;
+      border: 1.5px solid #475569; overflow: hidden; margin: 6px 0;
+    }
+    .eff-bar-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .eff-msg { font-size: 11px; font-weight: 800; color: #fde047; margin-top: 4px; line-height: 1.4; }
+
+    .invest-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+    @media (min-width: 620px) { .invest-grid { grid-template-columns: repeat(2, 1fr); } }
+    .inv-card { background: #0b122b; border: 1.5px solid #475569; border-radius: 10px; padding: 9px; }
+    .inv-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .inv-desc { font-size: 11px; color: #cbd5e1; line-height: 1.4; margin-bottom: 6px; }
+    .inv-bal { font-size: 11px; color: #86efac; font-weight: 800; margin-bottom: 6px; }
+    .inv-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .warn-box {
+      background: rgba(220, 38, 38, 0.22); border: 1.5px solid #ef4444; color: #fecaca;
+      border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.45; margin-bottom: 8px; display: none;
+    }
+
+    /* GLOSSARY & RECORDS */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+    .tab-btn {
+      font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px; background: #0b122b;
+      border: 1.5px solid #334155; color: #94a3b8; cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--gold); color: var(--gold); background: #1e293b; }
+    .gloss-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .retro-input {
+      flex: 1 1 180px; font-family: inherit; font-size: 12px; padding: 8px 10px;
+      border-radius: 8px; border: 1.5px solid #64748b; background: #080d1e; color: #fff; outline: none;
+    }
+    .retro-input:focus { border-color: var(--gold); }
+    .gloss-list { max-height: 46dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+    .gloss-item { background: #0b122b; border: 1.5px solid #334155; border-radius: 10px; padding: 9px; }
+    .gloss-title { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .gloss-lvl { font-size: 10px; color: #38bdf8; white-space: nowrap; }
+    .gloss-def { font-size: 11px; color: #f1f5f9; line-height: 1.45; margin-bottom: 4px; }
+    .gloss-ex { font-size: 11px; color: #86efac; line-height: 1.4; }
+
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+    .rank-table th, .rank-table td { padding: 7px 5px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .rank-table th { color: var(--gold); font-family: 'Orbitron', sans-serif; font-size: 10px; }
+
+    #toast {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 52, 0.96); border: 2px solid var(--gold);
+      color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      text-align: center; z-index: 45; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; max-width: 92%;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- COMPACT HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <span class="hud-pill" id="hud-stage">F1</span>
+      <span class="hud-pill hud-red" id="hud-hp">❤️❤️❤️</span>
+      <span class="hud-pill" id="hud-timer">⏱ 00:00</span>
+    </div>
+    <div class="hud-group">
+      <span class="hud-pill hud-gold" id="hud-pocket">🪙 0</span>
+      <span class="hud-pill hud-green" id="hud-invested">🏦 0</span>
+      <span class="hud-pill hud-relic" id="hud-relic"></span>
+      <button class="icon-btn" id="btn-hud-pause" title="Pausar (P)">⏸️</button>
+      <button class="icon-btn" id="btn-hud-speed" title="Velocidade">🐢</button>
+      <button class="icon-btn" id="btn-hud-gloss" title="Glossário">📖</button>
+      <button class="icon-btn" id="btn-hud-sound" title="Som">🔊</button>
+      <button class="icon-btn" id="btn-hud-menu" title="Menu">🏠</button>
+    </div>
+  </div>
+
+  <!-- STAGE VIEWPORT -->
+  <div id="stage-wrap">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+    <div id="toast"></div>
+
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="overlay visible">
+      <div class="glass-box">
+        <div class="logo">LEVEL UP: FORTUNA</div>
+        <div class="sub">A Jornada dos Juros Compostos • 64/128-Bit HD • 8 Fases + Secreta + Modo Supremo</div>
+
+        <div class="char-grid" id="menu-char-grid"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-play">▶ JOGAR CAMPANHA</button>
+          <button class="btn btn-gold" id="btn-continue" style="display:none;">💾 CONTINUAR SAVE</button>
+          <button class="btn btn-purple" id="btn-supremo" disabled>🏆 MODO SUPREMO 🔒</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gray btn-sm" id="btn-password">🔑 PASSWORD</button>
+          <button class="btn btn-gray btn-sm" id="btn-glossary">📖 GLOSSÁRIO (30)</button>
+          <button class="btn btn-gray btn-sm" id="btn-records">🏅 HALL DA FAMA</button>
+          <button class="btn btn-gray btn-sm" id="btn-menu-speed">🐢 RITMO: CALMO</button>
+          <button class="btn btn-gray btn-sm" id="btn-menu-sound">🔊 SOM: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE INTRO -->
+    <div id="screen-intro" class="overlay">
+      <div class="glass-box" style="max-width:560px;">
+        <div class="logo" id="intro-title" style="font-size:18px;">FASE 1</div>
+        <div class="sub" id="intro-genre">Plataforma</div>
+        <div class="mentor-box">
+          <canvas id="intro-mentor-cv" class="mentor-avatar" width="120" height="120"></canvas>
+          <div>
+            <div class="mentor-name" id="intro-mentor-name">Tio Marcos</div>
+            <div class="mentor-text" id="intro-mentor-quote"></div>
+          </div>
+        </div>
+        <div class="report-box" id="intro-controls" style="text-align:center;color:#fde047;font-weight:700;"></div>
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-intro-go">▶ COMEÇAR FASE!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIO MARCOS RIDDLE (STAGE 8) -->
+    <div id="screen-riddle" class="overlay">
+      <div class="glass-box" style="max-width:560px;">
+        <div class="logo" style="font-size:17px;">🏛️ ENIGMA DO TIO MARCOS</div>
+        <div class="mentor-box">
+          <canvas id="riddle-mentor-cv" class="mentor-avatar" width="120" height="120"></canvas>
+          <div>
+            <div class="mentor-name">Tio Marcos</div>
+            <div class="mentor-text">"Se você guardar 100 moedas no bolso (inflação -15%) ou investir na Renda Fixa (+40% ao período), qual escolha faz o dinheiro trabalhar por você no longo prazo?"</div>
+          </div>
+        </div>
+        <div class="btn-row" style="flex-direction:column;">
+          <button class="btn btn-gray" data-ans="wrong">A) Deixar parado no bolso para gastar rápido</button>
+          <button class="btn btn-green" data-ans="right">B) Investir e deixar os juros compostos multiplicarem</button>
+          <button class="btn btn-gray" data-ans="wrong">C) Apostar tudo em jogos de azar para tentar dobrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTER-STAGE FINANCIAL VAULT -->
+    <div id="screen-vault" class="overlay">
+      <div class="glass-box">
+        <div class="cheer-banner" id="vault-cheer">VAI, CORINTHIANS!</div>
+
+        <!-- NEW FEATURE 1: STAGE COIN BREAKDOWN & MOTIVATIONAL EFFICIENCY -->
+        <div class="eff-card" id="vault-eff-card"></div>
+
+        <div class="mentor-box">
+          <canvas id="vault-mentor-cv" class="mentor-avatar" width="120" height="120"></canvas>
+          <div>
+            <div class="mentor-name" id="vault-mentor-name">Tio Marcos</div>
+            <div class="mentor-text" id="vault-mentor-quote"></div>
+          </div>
+        </div>
+
+        <div class="report-box" id="vault-report"></div>
+
+        <!-- 2-BAR STACKED CHART -->
+        <div class="report-box" style="padding:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:4px;">
+            <span>📊 Evolução do Patrimônio</span>
+            <span><span style="color:#38bdf8;">■ O que você guardou</span> &nbsp; <span style="color:#facc15;">■ O que os juros criaram</span></span>
+          </div>
+          <canvas id="vaultChart" width="600" height="96" style="width:100%;height:96px;display:block;"></canvas>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:6px;font-weight:700;">
+          <span class="neu">🪙 Bolso: <b id="vault-pocket">0</b></span>
+          <span class="pos">🎯 Meta 30% Constância: <b id="vault-goal">0/0</b></span>
+          <span style="color:#c084fc;">🔑 Password: <b id="vault-pass">--------</b></span>
+        </div>
+
+        <div class="warn-box" id="vault-warn"></div>
+        <div class="invest-grid" id="vault-invest-grid"></div>
+
+        <div class="report-box" style="border-color:#f59e0b;">
+          <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:6px;">🏪 Lojinha das Tentações (Opcional — cuidado com supérfluos!)</div>
+          <div class="btn-row" style="margin-top:0;" id="vault-shop-row"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-gray btn-sm" id="btn-vault-gloss">📖 GLOSSÁRIO</button>
+          <button class="btn btn-green" id="btn-vault-next">PRÓXIMA FASE &gt;&gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASSWORD MODAL -->
+    <div id="screen-password" class="overlay">
+      <div class="glass-box" style="max-width:480px;">
+        <div class="logo" style="font-size:18px;">🔑 DIGITAR PASSWORD</div>
+        <div class="sub">Digite o código de 8 caracteres (ex.: E4-07K-2M9) para retomar sua jornada com o saldo investido!</div>
+        <div style="display:flex;justify-content:center;margin:10px 0;">
+          <input type="text" id="input-pass" class="retro-input" placeholder="XX-XXX-XXX" maxlength="10" style="text-align:center;text-transform:uppercase;font-size:15px;font-family:'Orbitron',sans-serif;" />
+        </div>
+        <div class="warn-box" id="pass-error" style="text-align:center;"></div>
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-pass-load">▶ CARREGAR</button>
+          <button class="btn btn-gray" id="btn-pass-close">◀ VOLTAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSSARY MODAL (30 TERMS) -->
+    <div id="screen-glossary" class="overlay">
+      <div class="glass-box">
+        <div class="logo" style="font-size:17px;">📖 GLOSSÁRIO FINANCEIRO (30 TERMOS)</div>
+        <div class="tabs" id="gloss-tabs">
+          <button class="tab-btn active" data-cat="base">Base (9)</button>
+          <button class="tab-btn" data-cat="inv">Investimentos (9)</button>
+          <button class="tab-btn" data-cat="ind">Indicadores (6)</button>
+          <button class="tab-btn" data-cat="arm">Armadilhas (6)</button>
+        </div>
+        <div class="gloss-controls">
+          <input type="text" id="gloss-search" class="retro-input" placeholder="Pesquisar termo (ex: CDB, Selic, FOMO)..." />
+          <button class="btn btn-gold btn-sm" id="btn-gloss-filter">Todos (15+)</button>
+        </div>
+        <div class="gloss-list" id="gloss-list"></div>
+        <div class="btn-row">
+          <button class="btn btn-gray btn-sm" id="btn-gloss-close">◀ FECHAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL OF FAME (RECORDS) -->
+    <div id="screen-records" class="overlay">
+      <div class="glass-box">
+        <div class="logo" style="font-size:17px;">🏅 HALL DA FAMA DA FAMÍLIA</div>
+        <div class="tabs">
+          <button class="tab-btn active" id="rec-tab-camp">Campanha (8 + Secreta)</button>
+          <button class="tab-btn" id="rec-tab-sup">Modo Supremo</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rank-table">
+            <thead id="rec-thead"></thead>
+            <tbody id="rec-tbody"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gray btn-sm" id="btn-rec-close">◀ VOLTAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BALLET JUDGES MODAL -->
+    <div id="screen-judges" class="overlay">
+      <div class="glass-box" style="max-width:560px;text-align:center;">
+        <div class="logo" style="font-size:17px;">🩰 NOTAS DAS JURADAS</div>
+        <div class="sub" id="judges-perf-name">Valsa das Flores</div>
+        <div style="display:flex;justify-content:center;gap:12px;margin:12px 0;" id="judges-cards"></div>
+        <div class="report-box" id="judges-summary"></div>
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-judges-next">CONTINUAR &gt;&gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL / CELEBRATION / SUPREMO FINANCIAL BALANCE MODAL -->
+    <div id="screen-final" class="overlay">
+      <div class="glass-box" style="max-width:660px;text-align:center;">
+        <div class="cheer-banner" id="final-cheer">🎄 NATAL EM FAMÍLIA SEM DÍVIDAS!</div>
+        <div class="logo" id="final-title" style="font-size:18px;">🏆 PARABÉNS!</div>
+        <div class="sub" id="final-sub"></div>
+        <div class="report-box" id="final-stats" style="text-align:left;"></div>
+        <div class="eff-card" id="final-projection" style="display:none;text-align:center;"></div>
+        <div class="btn-row" id="final-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERGONOMIC VIRTUAL GAMEPAD -->
+  <div id="controls">
+    <div id="dpad-zone">
+      <div></div>
+      <div class="dpad-btn" id="dpad-up">▲</div>
+      <div></div>
+      <div class="dpad-btn" id="dpad-left">◀</div>
+      <div class="dpad-center"></div>
+      <div class="dpad-btn" id="dpad-right">▶</div>
+      <div></div>
+      <div class="dpad-btn" id="dpad-down">▼</div>
+      <div></div>
+    </div>
+    <div class="ctrl-hint">
+      CONTROLE 128-BIT HD<br/>
+      Setas/WASD • Z/Espaço = A • X/Shift = B • P = Pausa
+    </div>
+    <div class="action-group">
+      <button class="btn-round btn-b" id="btn-b">B<span class="ctrl-sub">ESP</span></button>
+      <button class="btn-round btn-a" id="btn-a">A<span class="ctrl-sub">AÇÃO</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. POLYPHONIC WEB AUDIO SYNTHESIZER (iOS/Android Safe)
+  ========================================================================= */
+  const Sound = {
+    ctx: null,
+    enabled: true,
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) {}
+    },
+    tone(freq, dur, type = 'triangle', vol = 0.07, delay = 0) {
+      if (!this.enabled) return;
+      this.unlock();
+      if (!this.ctx) return;
+      try {
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t);
+        o.stop(t + dur);
+      } catch (e) {}
+    },
+    coin() { this.tone(988, 0.06, 'triangle', 0.07, 0); this.tone(1319, 0.11, 'triangle', 0.07, 0.05); },
+    coin30() {
+      this.tone(1174, 0.06, 'triangle', 0.08, 0);
+      this.tone(1568, 0.08, 'triangle', 0.08, 0.05);
+      this.tone(2093, 0.14, 'sine', 0.08, 0.10);
+    },
+    jump() { this.tone(260, 0.06, 'triangle', 0.07, 0); this.tone(460, 0.08, 'triangle', 0.07, 0.05); },
+    kick() { this.tone(180, 0.07, 'triangle', 0.09, 0); this.tone(520, 0.07, 'square', 0.05, 0.04); },
+    hit() { this.tone(160, 0.09, 'sawtooth', 0.08, 0); this.tone(95, 0.14, 'sawtooth', 0.08, 0.07); },
+    explosion() { this.tone(120, 0.12, 'sawtooth', 0.09, 0); this.tone(68, 0.2, 'square', 0.08, 0.08); },
+    note(idx = 0) { const f = [523, 587, 659, 784, 880][idx % 5]; this.tone(f, 0.11, 'triangle', 0.08, 0); },
+    error() { this.tone(150, 0.14, 'sawtooth', 0.07, 0); this.tone(115, 0.18, 'sawtooth', 0.07, 0.1); },
+    bossHit() { this.tone(330, 0.06, 'square', 0.07, 0); this.tone(190, 0.1, 'sawtooth', 0.07, 0.05); },
+    whistle() {
+      this.tone(2650, 0.13, 'sine', 0.06, 0);
+      this.tone(2820, 0.15, 'triangle', 0.05, 0.04);
+      this.tone(2600, 0.17, 'sine', 0.05, 0.15);
+    },
+    clear() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.08, i * 0.08)); },
+    cheer() { [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => this.tone(f, i === 6 ? 0.25 : 0.09, 'triangle', 0.08, i * 0.09)); },
+    goalCrowd() {
+      [523, 659, 784, 1046, 1319, 1568].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.08, i * 0.07));
+    }
+  };
+
+  /* =========================================================================
+     2. DATA: CHARACTERS, MENTORS, 30-TERM GLOSSARY, STAGES
+  ========================================================================= */
+  const CHARACTERS = [
+    { id: 'enzo', code: 'E', name: 'Enzo', age: '15 anos', type: 'soccer', team: 'Corinthians',
+      cheer: 'VAI, CORINTHIANS!', goalShout: 'GOOOOOOL DO CORINTHIANS!', special: 'CHUTE ALVINEGRO!',
+      confetti: ['#f8fafc', '#111827', '#facc15'],
+      colors: { hair: '#18181b', skin: '#f5c29b', c1: '#f8fafc', c2: '#111827', shorts: '#111827', shoes: '#f8fafc' } },
+    { id: 'theo', code: 'T', name: 'Théo', age: '10 anos', type: 'soccer', team: 'Palmeiras',
+      cheer: 'AVANTI, PALESTRA!', goalShout: 'GOOOOOOL DO PALMEIRAS!', special: 'FOGUETE ALVIVERDE!',
+      confetti: ['#16a34a', '#f8fafc', '#facc15'],
+      colors: { hair: '#4a3121', skin: '#f5c29b', c1: '#16a34a', c2: '#f8fafc', shorts: '#f8fafc', shoes: '#16a34a' } },
+    { id: 'rafaela', code: 'R', name: 'Rafaela', age: '15 anos', type: 'ballet', team: 'Balé Rosa/Ouro',
+      cheer: 'BRAVA, ÉTOILE!', goalShout: 'BRAVA, ÉTOILE!', special: 'FOUETTÉ GIRATÓRIO!',
+      confetti: ['#f472b6', '#facc15', '#fdf2f8'],
+      colors: { hair: '#3b2314', skin: '#f5c29b', c1: '#f472b6', c2: '#facc15', shorts: '#f472b6', shoes: '#fbcfe8' } },
+    { id: 'mariaflor', code: 'M', name: 'Maria Flor', age: '10 anos', type: 'ballet', team: 'Balé Lilás',
+      cheer: 'BRAVÍSSIMA! BIS!', goalShout: 'BRAVÍSSIMA! BIS!', special: 'GRAND JETÉ!',
+      confetti: ['#c084fc', '#f472b6', '#f8fafc'],
+      colors: { hair: '#5c3a21', skin: '#f5c29b', c1: '#c084fc', c2: '#f472b6', shorts: '#c084fc', shoes: '#fbcfe8' } }
+  ];
+
+  const MENTORS = {
+    marcos:  { name: 'Tio Marcos',  colors: { hair: '#334155', skin: '#f3c19d', glasses: '#0f172a', shirt: '#1d4ed8', accent: '#fde047' } },
+    lane:    { name: 'Tia Lane',    colors: { hair: '#4a2511', skin: '#f3c19d', glasses: '#7c2d12', shirt: '#ec4899', accent: '#fef08a' } },
+    tulio:   { name: 'Tio Túlio',   colors: { hair: '#1e293b', skin: '#f1bd96', glasses: null,      shirt: '#0f766e', accent: '#facc15' } },
+    vanessa: { name: 'Tia Vanessa', colors: { hair: '#6b3e26', skin: '#f5c6a5', glasses: null,      shirt: '#f8fafc', accent: '#38bdf8' } }
+  };
+
+  const GLOSSARY = [
+    // BASE (9)
+    { cat: 'base', lvl: 1, term: 'Juros', def: 'É o "aluguel" do dinheiro. Quando você investe, recebe juros; quando faz dívida, paga juros.', ex: 'No jogo: a Renda Fixa paga juros a cada fase.' },
+    { cat: 'base', lvl: 1, term: 'Juros Compostos', def: 'São os "juros sobre juros". O rendimento de hoje se soma ao total e passa a render também.', ex: 'No jogo: é a barra dourada crescendo em bola de neve.' },
+    { cat: 'base', lvl: 1, term: 'Inflação', def: 'Aumento geral dos preços com o tempo, que faz o dinheiro parado perder poder de compra.', ex: 'No jogo: o Fantasma da Inflação tira 15% do que fica no bolso.' },
+    { cat: 'base', lvl: 1, term: 'Liquidez', def: 'A velocidade com que um investimento volta a ser dinheiro na mão sem perder valor.', ex: 'No jogo: a Reserva tem liquidez imediata e sem multa.' },
+    { cat: 'base', lvl: 1, term: 'Reserva de Emergência', def: 'Dinheiro seguro e de saque imediato guardado apenas para imprevistos reais, nunca para desejos.', ex: 'No jogo: protege contra imprevistos de -60 moedas (Tia Vanessa).' },
+    { cat: 'base', lvl: 1, term: 'Aporte', def: 'Todo valor novo que você separa e deposita nos seus investimentos.', ex: 'No jogo: depositar moedas no Cofre ao fim de cada fase.' },
+    { cat: 'base', lvl: 1, term: 'Renda Passiva', def: 'Dinheiro que entra sem depender de trabalho naquele momento, como aluguéis e juros.', ex: 'No jogo: cada imóvel do Tio Túlio paga +40 moedas toda fase.' },
+    { cat: 'base', lvl: 1, term: 'Orçamento Pessoal', def: 'Plano simples de decidir para onde o dinheiro vai antes de gastar: futuro primeiro, lazer depois.', ex: 'No jogo: regra "Pague-se Primeiro" antes da lojinha.' },
+    { cat: 'base', lvl: 2, term: 'Diversificação', def: 'Não colocar todos os ovos na mesma cesta: dividir o patrimônio entre diferentes ativos.', ex: 'No jogo: combinar Reserva, Renda Fixa, Imóveis e Ações.' },
+
+    // INVESTIMENTOS (9)
+    { cat: 'inv', lvl: 1, term: 'Renda Fixa', def: 'Investimentos cuja regra de rendimento já é conhecida desde o início. Mais previsíveis.', ex: 'No jogo: rende +40% por fase (Tio Marcos).' },
+    { cat: 'inv', lvl: 1, term: 'CDB', def: 'Certificado de Depósito Bancário: empréstimo que você faz a um banco em troca de juros.', ex: 'Na vida real: um dos investimentos mais comuns de Renda Fixa.' },
+    { cat: 'inv', lvl: 1, term: 'Tesouro Direto', def: 'Empréstimo feito ao governo federal; considerado o investimento mais seguro do país.', ex: 'Na vida real: Tesouro Selic para reserva; IPCA+ para longo prazo.' },
+    { cat: 'inv', lvl: 2, term: 'Renda Variável', def: 'Investimentos cujo preço sobe e desce diariamente, sem ganho garantido no curto prazo.', ex: 'No jogo: Ações podem oscilar, mas crescem forte no longo prazo.' },
+    { cat: 'inv', lvl: 2, term: 'Ações e Dividendos', def: 'Ações são pequenos pedaços de empresas; dividendos são parte dos lucros distribuídos aos sócios.', ex: 'Na vida real: comprar ações de boas empresas para o futuro.' },
+    { cat: 'inv', lvl: 1, term: 'Ativo vs. Passivo', def: 'Ativo coloca dinheiro no bolso (imóvel alugado, CDB); Passivo tira dinheiro do bolso (dívidas).', ex: 'No jogo: Imóveis são ativos; Bloco Parcelado é passivo.' },
+    { cat: 'inv', lvl: 2, term: 'FIIs — Fundos Imobiliários', def: 'Permitem investir em grandes imóveis (shoppings, galpões) com pouco dinheiro e receber renda mensal.', ex: 'No jogo: versão real dos imóveis do Tio Túlio.' },
+    { cat: 'inv', lvl: 2, term: 'LCI e LCA', def: 'Títulos de Renda Fixa ligados a imóveis (LCI) e agronegócio (LCA), isentos de Imposto de Renda.', ex: 'Na vida real: ótima opção de Renda Fixa sem desconto de IR.' },
+    { cat: 'inv', lvl: 2, term: 'Volatilidade', def: 'O tamanho do "sobe e desce" no preço de um investimento em pouco tempo.', ex: 'No jogo: sorteio de Crise (-20%) até Boom (+120%) nas Ações.' },
+
+    // INDICADORES (6)
+    { cat: 'ind', lvl: 1, term: 'Taxa Selic', def: 'Taxa básica de juros do Brasil, definida pelo Banco Central. Guia o rendimento da Renda Fixa.', ex: 'Na vida real: quando a Selic sobe, a Renda Fixa rende mais.' },
+    { cat: 'ind', lvl: 2, term: 'CDI', def: 'Taxa de empréstimos entre bancos que anda quase colada na Selic; serve de régua para CDBs.', ex: 'Na vida real: um bom CDB costuma pagar 100% do CDI ou mais.' },
+    { cat: 'ind', lvl: 2, term: 'IPCA', def: 'Índice oficial da inflação no Brasil; mede quanto o custo de vida subiu.', ex: 'Na vida real: seu investimento precisa render acima do IPCA.' },
+    { cat: 'ind', lvl: 2, term: 'Juro Nominal vs. Juro Real', def: 'Nominal é o número bruto anunciado (ex.: 10%); Real é o ganho verdadeiro após descontar a inflação.', ex: 'Exemplo: 10% de juros com 4% de inflação dá ~6% de juro real.' },
+    { cat: 'ind', lvl: 2, term: 'FGC — Fundo Garantidor de Créditos', def: 'Proteção que devolve dinheiro em CDB, LCI e LCA se o banco quebrar.', ex: 'Regra: cobre até R$ 250 mil por instituição (limite R$ 1 milhão a cada 4 anos).' },
+    { cat: 'ind', lvl: 2, term: 'Imposto de Renda — Tabela Regressiva', def: 'Na Renda Fixa tributável, o imposto sobre o lucro cai conforme o tempo aplicado.', ex: 'Alíquotas: 22,5% (até 180d), 20% (181-360d), 17,5% (361-720d) e 15% (+720d).' },
+
+    // ARMADILHAS (6)
+    { cat: 'arm', lvl: 1, term: 'Custo de Oportunidade', def: 'Tudo o que você deixa de ganhar no futuro ao gastar aquele dinheiro em algo supérfluo hoje.', ex: 'No jogo: comprar uma Skin cara em vez de investir no Cofre.' },
+    { cat: 'arm', lvl: 1, term: 'Juros de Dívida (Parcelado/Cartão)', def: 'Juros compostos jogando contra você em compras parceladas com juros ou atrasos.', ex: 'No jogo: Bloco Parcelado dá +30 hoje e cobra -45 depois.' },
+    { cat: 'arm', lvl: 1, term: 'Dinheiro Fácil / Apostas', def: 'Promessas de lucro rápido ou jogos de azar onde a matemática sempre favorece a casa.', ex: 'No jogo: o chefe Meca-Tigrinho & Rei das Loot Boxes.' },
+    { cat: 'arm', lvl: 1, term: 'FOMO', def: '"Medo de ficar de fora": pressão de comprar algo caro só porque todo mundo está comprando.', ex: 'No jogo: Fase 5 — Ilha das Skins.' },
+    { cat: 'arm', lvl: 2, term: 'Juros Rotativos do Cartão', def: 'Uma das dívidas mais caras do mercado; surge quando não se paga a fatura inteira do cartão.', ex: 'Na vida real: pode dobrar uma dívida em poucos meses.' },
+    { cat: 'arm', lvl: 1, term: 'Pirâmide Financeira / Golpe Digital', def: 'Esquema ilegal que promete lucro alto e garantido usando dinheiro de novos entrantes até quebrar.', ex: 'Regra de ouro: se promete ganho garantido e rápido, é golpe!' }
+  ];
+
+  const STAGE_META = [
+    { num: 1, name: 'Vila da Mesada', genre: 'Plataforma estilo Alex Kidd', mentor: 'marcos',
+      quote: 'Dinheiro parado no bolso encolhe. No cofre, ele se multiplica sozinho!',
+      ctrl: '◀ ▶ Mover • A Pular • B Ataque • Pegue moedas de 10 e 30 até a bandeira!' },
+    { num: 2, name: 'Arena & Palco', genre: 'Futebol Arcade / Dança Ritmo', mentor: 'lane',
+      quote: 'Constância vence sorte! Repetir bons hábitos toda fase multiplica seus ganhos.',
+      ctrlSoccer: 'D-Pad Mover • A Chute • B Especial • Pegue moedas no campo e faça 2+ gols pela Relíquia!',
+      ctrlBallet: 'Setas ◀ ▼ ▶ e A/B no ritmo das notas! Cada nota vale 10 ou 30 • Combo 8x pela Relíquia!' },
+    { num: 3, name: 'Duelo do Patrimônio', genre: 'Luta 2 Rounds estilo Street Fighter', mentor: 'vanessa',
+      quote: 'Juros compostos fortalecem seu futuro! Seu saldo carrega o golpe especial mais rápido.',
+      ctrl: '◀ ▶ Mover • ▲ Pular • A Golpe • B Poder Especial • Vitória vale +150🪙!' },
+    { num: 4, name: 'Pista do Longo Prazo', genre: 'Corrida estilo Mario Kart 64', mentor: 'tulio',
+      quote: 'O longo prazo vence a pressa! Desvie de atalhos arriscados e mantenha o ritmo.',
+      ctrl: '◀ ▶ Dirigir • A Turbo Seguro • Pegue moedas de 10 e 30 e o Portal da Relíquia!' },
+    { num: 5, name: 'Ilha das Skins', genre: 'Battle Royale 2.5D', mentor: 'lane',
+      quote: 'Cuidado com o FOMO! Skins caras não protegem quando a tempestade aperta.',
+      ctrl: 'D-Pad Mover • Ignore Caixas Douradas (-40) • Pegue Caixas Verdes (10 e 30)!' },
+    { num: 6, name: 'Fuga das Assinaturas', genre: 'Endless Runner 3 Pistas', mentor: 'marcos',
+      quote: 'Pequenos vazamentos invisíveis somados viram um rombo no seu patrimônio!',
+      ctrl: '◀ ▶ Trocar pista • A Pular • Desvie de "GRÁTIS 7 DIAS!" e pegue moedas 10/30!' },
+    { num: 7, name: 'Labirinto das Dívidas + Meca-Tigrinho', genre: 'Bomberman + Chefe Semifinal', mentor: 'vanessa',
+      quote: 'Exploda dívidas, proteja sua Reserva e derrote o Meca-Tigrinho por +350🪙!',
+      ctrl: 'D-Pad Mover • A Bomba / Atacar Chefe • B Especial!' },
+    { num: 8, name: 'Templo do Patrimônio + Chefe Final', genre: 'Tomb Raider 2D + Gigante do Natal', mentor: 'marcos',
+      quote: 'Resolva o enigma, derrote o Gigante do Parcelado (+600🪙) e celebre o Natal sem dívidas!',
+      ctrl: 'D-Pad Mover • A Atacar • B Especial • Pise nos 2 interruptores!' },
+    { num: 9, name: 'Estágio Bônus da Família', genre: 'Fase Secreta de Celebração', mentor: 'tulio',
+      quote: 'Dinheiro é meio, não fim! Comemore com a família e desbloqueie o Modo Supremo!',
+      ctrl: '◀ ▶ Mover • Colete as moedas de 10 e 30 e estrelas da família!' }
+  ];
+
+  const SPEED_PRESETS = [
+    { id: 'calmo', mult: 0.82, hudLbl: '🐢', menuLbl: '🐢 RITMO: CALMO' },
+    { id: 'normal', mult: 1.0, hudLbl: '⚡', menuLbl: '⚡ RITMO: NORMAL' },
+    { id: 'turbo', mult: 1.25, hudLbl: '🔥', menuLbl: '🔥 RITMO: TURBO' }
+  ];
+
+  /* =========================================================================
+     3. GLOBAL STATE, SAFE LOCALSTORAGE, BASE36 PASSWORD & HALL OF FAME
+  ========================================================================= */
+  const State = {
+    mode: 'menu', // 'menu' | 'campaign' | 'supremo'
+    char: CHARACTERS[0],
+    stageIdx: 0,
+    running: false,
+    paused: false,
+    manualPause: false,
+    elapsedSec: 0,
+    timerAccum: 0,
+    speedMode: 'calmo',
+    speedMult: 0.82,
+    readyTimer: 0,
+    readyMsg: '',
+    celebrateTimer: 0,
+    celebrateTitle: '',
+    celebrateSub: '',
+
+    hp: 3, maxHp: 3,
+    pocket: 0, stageCollected: 0, totalCollected: 0, totalInterest: 0,
+    reserva: 0, rendaFixa: 0, imoveisCount: 0, imoveisValue: 0, acoes: 0,
+    debtTurns: 0, everHadDebt: false,
+    streak: 0, relicMask: 0, stageRelicGot: false,
+    supremoUnlocked: false,
+    history: [],
+    prevStageWealth: 0,
+
+    // Coin 10 & 30 + Efficiency Tracking
+    stageCoins10: 0,
+    stageCoins30: 0,
+    stageAvailValue: 0,
+    stageCapturedValue: 0,
+    totalAvailValue: 0,
+    totalCapturedValue: 0,
+
+    // Supremo Tracking
+    supMatchIdx: 0,
+    supTotalScore: 0,
+    supBaseWealth: 0,
+    supPrizes: 0,
+    supRentTotal: 0,
+    supInterestTotal: 0,
+    supInvestedCapital: 0,
+
+    keys: { up: false, down: false, left: false, right: false, a: false, b: false },
+    edge: { up: false, down: false, left: false, right: false, a: false, b: false },
+
+    mg: null,
+    popups: [],
+    particles: []
+  };
+
+  function getRelicCount() {
+    let n = 0, m = State.relicMask;
+    while (m) { n += (m & 1); m >>= 1; }
+    return n;
+  }
+  function getInvested() { return Math.round(State.reserva + State.rendaFixa + State.imoveisValue + State.acoes); }
+  function getWealth() { return Math.round(State.pocket + getInvested()); }
+  function getCumEffPct() {
+    return State.totalAvailValue > 0 ? Math.min(100, Math.round((State.totalCapturedValue / State.totalAvailValue) * 100)) : 100;
+  }
+  function rollCoinVal() { return Math.random() < 0.68 ? 10 : 30; }
+
+  function registerAvailableCoin(val) {
+    State.stageAvailValue += val;
+    State.totalAvailValue += val;
+  }
+
+  function collectTypedCoin(val, x, y, customMsg) {
+    if (val === 30) { State.stageCoins30++; Sound.coin30(); }
+    else { State.stageCoins10++; Sound.coin(); }
+    State.stageCapturedValue += val;
+    State.totalCapturedValue += val;
+    State.pocket += val;
+    State.stageCollected += val;
+    State.totalCollected += val;
+    if (x != null) {
+      addPopup(x, y, customMsg || (val === 30 ? '+30💎' : '+10🪙'), val === 30 ? '#34d399' : '#fde047');
+      spawnParticles(x, y, val === 30 ? '#34d399' : '#facc15', val === 30 ? 12 : 6);
+    }
+    updateHUD();
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function safeGet(key, fallback = null) {
+    try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  // --- BASE36 8-CHAR PASSWORD WITH 2-CHAR ANTI-CHEAT CHECKSUM ---
+  function generatePassword() {
+    const c0 = State.char.code;
+    const c1 = String(Math.min(9, State.stageIdx + 2));
+    const inv = Math.min(46655, Math.max(0, getInvested()));
+    const c24 = inv.toString(36).toUpperCase().padStart(3, '0');
+    const pack5 = Math.min(35, Math.min(8, State.imoveisCount) + (State.supremoUnlocked ? 18 : 0) + (getRelicCount() >= 3 ? 9 : 0));
+    const c5 = pack5.toString(36).toUpperCase();
+    const raw6 = c0 + c1 + c24 + c5;
+    let s1 = 0, s2 = 0;
+    for (let i = 0; i < raw6.length; i++) {
+      const code = raw6.charCodeAt(i);
+      s1 += code * (i + 3);
+      s2 += code * (i * 5 + 7);
+    }
+    const ck1 = (s1 % 36).toString(36).toUpperCase();
+    const ck2 = (s2 % 36).toString(36).toUpperCase();
+    return `${raw6.slice(0, 2)}-${raw6.slice(2, 5)}-${raw6[5]}${ck1}${ck2}`;
+  }
+
+  function decodePassword(input) {
+    const clean = input.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (clean.length !== 8) return null;
+    const raw6 = clean.slice(0, 6);
+    const ck1 = clean[6], ck2 = clean[7];
+    let s1 = 0, s2 = 0;
+    for (let i = 0; i < raw6.length; i++) {
+      const code = raw6.charCodeAt(i);
+      s1 += code * (i + 3);
+      s2 += code * (i * 5 + 7);
+    }
+    if (ck1 !== (s1 % 36).toString(36).toUpperCase() || ck2 !== (s2 % 36).toString(36).toUpperCase()) return null;
+    const ch = CHARACTERS.find(c => c.code === raw6[0]);
+    const stNum = parseInt(raw6[1], 10);
+    if (!ch || isNaN(stNum) || stNum < 1 || stNum > 9) return null;
+    const inv = parseInt(raw6.slice(2, 5), 36);
+    const pack5 = parseInt(raw6[5], 36);
+    const supremo = pack5 >= 18;
+    const rem5 = pack5 % 18;
+    const hasRelics = rem5 >= 9;
+    const imoveis = rem5 % 9;
+    return { char: ch, stageIdx: stNum - 1, invested: inv, imoveis, supremo, relicMask: hasRelics ? 7 : 0 };
+  }
+
+  function saveProgress() {
+    safeSet('luf_of_save', JSON.stringify({
+      charId: State.char.id, stageIdx: State.stageIdx, elapsedSec: State.elapsedSec,
+      pocket: State.pocket, totalCollected: State.totalCollected, totalInterest: State.totalInterest,
+      reserva: State.reserva, rendaFixa: State.rendaFixa, imoveisCount: State.imoveisCount,
+      imoveisValue: State.imoveisValue, acoes: State.acoes, debtTurns: State.debtTurns,
+      everHadDebt: State.everHadDebt, streak: State.streak, relicMask: State.relicMask,
+      totalAvailValue: State.totalAvailValue, totalCapturedValue: State.totalCapturedValue,
+      history: State.history
+    }));
+    if (State.supremoUnlocked) safeSet('luf_of_supremo', '1');
+  }
+
+  function loadSupremoFlag() { State.supremoUnlocked = safeGet('luf_of_supremo') === '1'; }
+
+  function saveRecord(type, entry) {
+    const key = type === 'camp' ? 'luf_of_rec_camp' : 'luf_of_rec_sup';
+    let arr = [];
+    try { arr = JSON.parse(safeGet(key, '[]')); } catch (e) { arr = []; }
+    arr.push(entry);
+    arr.sort((a, b) => (b.sortVal - a.sortVal) || (a.timeSec - b.timeSec));
+    safeSet(key, JSON.stringify(arr.slice(0, 10)));
+  }
+
+  /* =========================================================================
+     4. 64/128-BIT HD CANVAS & PERSONALIZED RELIC RENDERERS
+  ========================================================================= */
+  const W = 640, H = 360;
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function drawRoundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawHudBanner(text) {
+    ctx.save();
+    const g = ctx.createLinearGradient(0, 6, 0, 30);
+    g.addColorStop(0, 'rgba(15, 23, 52, 0.94)');
+    g.addColorStop(1, 'rgba(30, 41, 59, 0.85)');
+    drawRoundRect(ctx, 10, 6, W - 20, 24, 7);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = '800 10px "Orbitron", sans-serif';
+    ctx.fillStyle = '#020617'; ctx.fillText(text, 21, 22);
+    ctx.fillStyle = '#fde047'; ctx.fillText(text, 20, 21);
+    ctx.restore();
+  }
+
+  // Two distinct coin types: 10 (gold) and 30 (glowing emerald-diamond gold)
+  function drawCoinTyped(c, x, y, val = 10, frame = 0) {
+    c.save();
+    c.translate(x, y);
+    const is30 = val === 30;
+    const r = is30 ? 11 : 8.5;
+    const spin = Math.max(0.42, Math.abs(Math.cos(frame * 0.08 + x * 0.03)));
+
+    const halo = c.createRadialGradient(0, 0, 2, 0, 0, r * (is30 ? 1.9 : 1.4));
+    if (is30) {
+      halo.addColorStop(0, 'rgba(52, 211, 153, 0.75)');
+      halo.addColorStop(0.55, 'rgba(250, 204, 21, 0.35)');
+      halo.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    } else {
+      halo.addColorStop(0, 'rgba(250, 204, 21, 0.35)');
+      halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    }
+    c.fillStyle = halo; c.beginPath(); c.arc(0, 0, r * (is30 ? 1.9 : 1.4), 0, Math.PI * 2); c.fill();
+
+    c.scale(spin, 1);
+    const grad = c.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
+    if (is30) {
+      grad.addColorStop(0, '#ecfdf5'); grad.addColorStop(0.45, '#34d399'); grad.addColorStop(1, '#047857');
+    } else {
+      grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.5, '#facc15'); grad.addColorStop(1, '#b45309');
+    }
+    c.fillStyle = grad; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = is30 ? '#fef08a' : '#78350f'; c.lineWidth = is30 ? 2 : 1.5; c.stroke();
+
+    c.fillStyle = is30 ? '#022c22' : '#78350f';
+    c.font = `900 ${is30 ? 10 : 8}px "Orbitron", sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(is30 ? '30' : '10', 0, 0.5);
+    c.restore();
+  }
+
+  function drawRelicCanvas(c, x, y, radius, charId, time = 0) {
+    c.save();
+    const bob = Math.sin(time * 0.09) * 2.5;
+    c.translate(x, y + bob);
+    const pulse = 1 + Math.sin(time * 0.12) * 0.1;
+
+    const halo = c.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius * 1.9 * pulse);
+    halo.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+    halo.addColorStop(0.55, 'rgba(250, 204, 21, 0.42)');
+    halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    c.fillStyle = halo; c.beginPath(); c.arc(0, 0, radius * 1.9 * pulse, 0, Math.PI * 2); c.fill();
+
+    const s = radius / 14;
+    c.scale(s, s);
+
+    if (charId === 'enzo') {
+      c.strokeStyle = '#dc2626'; c.lineWidth = 2.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-13, -10); c.lineTo(13, 10); c.moveTo(13, -10); c.lineTo(-13, 10); c.stroke();
+      c.strokeStyle = '#ef4444'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, -12); c.lineTo(0, 13); c.arc(0, 8, 7, 0.25 * Math.PI, 0.75 * Math.PI); c.stroke();
+      c.fillStyle = '#0f172a'; c.beginPath(); c.arc(0, 0, 10.5, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f8fafc'; c.lineWidth = 1.8; c.stroke();
+      c.save(); c.beginPath(); c.arc(0, 0, 8.2, 0, Math.PI * 2); c.clip();
+      for (let i = -8; i <= 8; i += 3.2) {
+        c.fillStyle = Math.round(i) % 2 === 0 ? '#f8fafc' : '#111827';
+        c.fillRect(-9, i, 18, 1.8);
+      }
+      c.fillStyle = '#dc2626'; c.fillRect(-8, -8, 6.5, 5.5);
+      c.restore();
+      c.fillStyle = '#facc15'; c.beginPath(); c.arc(0, -12.5, 2.4, 0, Math.PI * 2); c.fill();
+    } else if (charId === 'theo') {
+      const g = c.createRadialGradient(-3, -3, 2, 0, 0, 12.5);
+      g.addColorStop(0, '#22c55e'); g.addColorStop(1, '#14532d');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f8fafc'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#f8fafc';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+        c.beginPath(); c.arc(Math.cos(a) * 8.6, Math.sin(a) * 8.6, 1.15, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = '#15803d'; c.beginPath(); c.arc(0, 0, 5.8, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f8fafc'; c.lineWidth = 1.1; c.stroke();
+      c.fillStyle = '#fff'; c.font = '900 8.5px "Orbitron", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', 0.4, 0.8);
+    } else {
+      const drawShoe = (rot, ox, oy) => {
+        c.save(); c.translate(ox, oy); c.rotate(rot);
+        c.strokeStyle = '#f472b6'; c.lineWidth = 1.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-2, -4); c.quadraticCurveTo(-8, -11, -4, -14); c.moveTo(2, -4); c.quadraticCurveTo(8, -10, 5, -13); c.stroke();
+        const sg = c.createLinearGradient(-4, -5, 4, 11);
+        sg.addColorStop(0, '#fbcfe8'); sg.addColorStop(0.55, '#f9a8d4'); sg.addColorStop(1, '#ec4899');
+        c.fillStyle = sg; c.strokeStyle = '#9d174d'; c.lineWidth = 1.2;
+        c.beginPath(); c.ellipse(0, 2.5, 4.2, 8.8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#fdf2f8'; c.beginPath(); c.ellipse(0, -1, 2.2, 4.2, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      };
+      drawShoe(-0.42, -3.5, 1.5);
+      drawShoe(0.42, 3.5, 1.5);
+      c.fillStyle = '#fde047'; c.beginPath(); c.arc(0, -2, 2.2, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  function getRelicSvg(charId, size = 16) {
+    if (charId === 'enzo') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 32 32" style="vertical-align:middle;flex-shrink:0;">' +
+        '<line x1="4" y1="6" x2="28" y2="26" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>' +
+        '<line x1="28" y1="6" x2="4" y2="26" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="16" cy="16" r="10.5" fill="#0f172a" stroke="#f8fafc" stroke-width="2"/>' +
+        '<rect x="9" y="10" width="14" height="2" fill="#f8fafc"/><rect x="9" y="14" width="14" height="2" fill="#f8fafc"/><rect x="9" y="18" width="14" height="2" fill="#f8fafc"/>' +
+        '<rect x="9" y="10" width="6" height="5" fill="#dc2626"/><circle cx="16" cy="3.5" r="2.2" fill="#facc15"/></svg>';
+    }
+    if (charId === 'theo') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 32 32" style="vertical-align:middle;flex-shrink:0;">' +
+        '<circle cx="16" cy="16" r="13" fill="#15803d" stroke="#f8fafc" stroke-width="2.2"/>' +
+        '<circle cx="16" cy="16" r="7" fill="#16a34a" stroke="#f8fafc" stroke-width="1.3"/>' +
+        '<text x="16" y="19.5" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="10">P</text></svg>';
+    }
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 32 32" style="vertical-align:middle;flex-shrink:0;">' +
+      '<path d="M9 12 Q5 5 10 3 M13 12 Q17 6 14 4" stroke="#f472b6" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<path d="M19 12 Q15 6 18 4 M23 12 Q27 5 22 3" stroke="#f472b6" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="11.5" cy="19" rx="4.5" ry="9" transform="rotate(-22 11.5 19)" fill="#f9a8d4" stroke="#9d174d" stroke-width="1.4"/>' +
+      '<ellipse cx="20.5" cy="19" rx="4.5" ry="9" transform="rotate(22 20.5 19)" fill="#fbcfe8" stroke="#9d174d" stroke-width="1.4"/>' +
+      '<circle cx="16" cy="14" r="2.2" fill="#facc15"/></svg>';
+  }
+
+  function getRelicLabel(charId) {
+    if (charId === 'enzo') return 'Brasão Corinthians';
+    if (charId === 'theo') return 'Brasão Palmeiras';
+    return 'Sapatilhas de Balé';
+  }
+
+  function drawCharSprite(c, char, x, y, w, h, facing = 1, frame = 0) {
+    c.save();
+    const cx = x + w / 2, cy = y + h / 2, cl = char.colors;
+    const stride = Math.sin(frame * 0.28);
+
+    c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    c.beginPath(); c.ellipse(cx, y + h - 1, w * 0.42, Math.max(2.5, h * 0.08), 0, 0, Math.PI * 2); c.fill();
+
+    c.translate(cx, cy);
+    if (facing < 0) c.scale(-1, 1);
+    c.scale(w / 32, h / 44);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+
+    const drawLeg = (lx, phase) => {
+      c.save(); c.translate(lx, 10); c.rotate(phase * 0.25);
+      c.fillStyle = cl.skin; c.strokeStyle = '#1e1b4b'; c.lineWidth = 1.4;
+      drawRoundRect(c, -2.5, 0, 5, 8, 2); c.fill(); c.stroke();
+      c.fillStyle = char.type === 'soccer' ? cl.c1 : '#fce7f3';
+      drawRoundRect(c, -2.5, 4.5, 5, 4.5, 1.5); c.fill(); c.stroke();
+      c.fillStyle = cl.shoes;
+      drawRoundRect(c, -2.5, 8, 7, 3.6, 1.8); c.fill(); c.stroke();
+      c.restore();
+    };
+    drawLeg(-3.5, -stride);
+    drawLeg(3.5, stride);
+
+    if (char.type === 'soccer') {
+      c.fillStyle = cl.shorts; c.strokeStyle = '#0f172a'; c.lineWidth = 1.5;
+      drawRoundRect(c, -7.5, 5, 15, 6.5, 2); c.fill(); c.stroke();
+      c.fillStyle = cl.c1;
+      drawRoundRect(c, -8, -5.5, 16, 11.5, 3); c.fill();
+      c.save(); c.clip();
+      c.fillStyle = cl.c2;
+      c.fillRect(-5, -6, 2.6, 13); c.fillRect(0, -6, 2.6, 13); c.fillRect(5, -6, 2.6, 13);
+      c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(-8, -6, 6, 13);
+      c.restore();
+      drawRoundRect(c, -8, -5.5, 16, 11.5, 3); c.strokeStyle = '#0f172a'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#facc15'; c.beginPath(); c.arc(3.5, -1, 1.6, 0, Math.PI * 2); c.fill();
+    } else {
+      const bg = c.createLinearGradient(-7, -5, 7, 6);
+      bg.addColorStop(0, cl.c1); bg.addColorStop(1, cl.c2);
+      c.fillStyle = bg; c.strokeStyle = '#4c1d95'; c.lineWidth = 1.4;
+      drawRoundRect(c, -6.5, -5, 13, 10.5, 3); c.fill(); c.stroke();
+      const tg = c.createLinearGradient(0, 3, 0, 11);
+      tg.addColorStop(0, cl.c2); tg.addColorStop(0.55, cl.c1); tg.addColorStop(1, '#fff');
+      c.fillStyle = tg;
+      c.beginPath();
+      c.moveTo(-7, 4); c.quadraticCurveTo(-15, 7, -11, 10.5);
+      c.quadraticCurveTo(-5, 12.5, 0, 10.5); c.quadraticCurveTo(5, 12.5, 11, 10.5);
+      c.quadraticCurveTo(15, 7, 7, 4); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#fef08a'; c.fillRect(-6.5, 3.2, 13, 2);
+    }
+
+    const hg = c.createRadialGradient(-2, -14, 1.5, 0, -12, 9.5);
+    hg.addColorStop(0, '#ffe4cc'); hg.addColorStop(0.7, cl.skin); hg.addColorStop(1, '#d99b72');
+    c.fillStyle = hg; c.strokeStyle = '#1e1b4b'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, -12.5, 8.2, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    c.fillStyle = cl.hair; c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
+    if (char.type === 'ballet') {
+      c.beginPath(); c.arc(-2.5, -21, 4.2, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = cl.c1; c.beginPath(); c.ellipse(-2.5, -18.5, 4.4, 1.8, -0.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = cl.hair;
+    }
+    c.beginPath();
+    c.arc(0, -14, 8.6, Math.PI * 0.95, Math.PI * 2.08);
+    c.lineTo(7, -14.5); c.quadraticCurveTo(2, -16.5, -2, -14.5);
+    c.quadraticCurveTo(-5, -13, -8.2, -11.5); c.closePath(); c.fill(); c.stroke();
+
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(3.6, -12.2, 2.2, 2.6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#111827'; c.beginPath(); c.arc(4.2, -12.1, 1.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(4.6, -12.8, 0.55, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#7c2d12'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(3.2, -9.8, 2.2, 0.2, Math.PI * 0.85); c.stroke();
+    c.restore();
+  }
+
+  function drawMentorAvatar(cv, key) {
+    const c = cv.getContext('2d'), m = MENTORS[key] || MENTORS.marcos, cl = m.colors;
+    const Wc = cv.width, Hc = cv.height;
+    c.save();
+    const bg = c.createRadialGradient(Wc * 0.5, Hc * 0.35, 6, Wc * 0.5, Hc * 0.5, Wc * 0.72);
+    bg.addColorStop(0, '#1e3a8a'); bg.addColorStop(1, '#090e1f');
+    c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
+    c.scale(Wc / 112, Hc / 112);
+
+    c.fillStyle = cl.shirt; c.strokeStyle = '#0f172a'; c.lineWidth = 3;
+    drawRoundRect(c, 14, 72, 84, 44, 18); c.fill(); c.stroke();
+    c.fillStyle = cl.accent;
+    c.beginPath(); c.moveTo(46, 72); c.lineTo(66, 72); c.lineTo(60, 112); c.lineTo(52, 112); c.closePath(); c.fill();
+
+    c.fillStyle = '#d99b72'; drawRoundRect(c, 46, 62, 20, 16, 6); c.fill();
+    const hg = c.createRadialGradient(48, 36, 5, 56, 44, 30);
+    hg.addColorStop(0, '#ffe4cc'); hg.addColorStop(0.7, cl.skin); hg.addColorStop(1, '#d29368');
+    c.fillStyle = hg; c.strokeStyle = '#0f172a'; c.lineWidth = 3;
+    c.beginPath(); c.arc(56, 44, 26, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    c.fillStyle = cl.hair; c.strokeStyle = '#0f172a'; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(56, 40, 27, Math.PI * 0.92, Math.PI * 2.08);
+    c.quadraticCurveTo(68, 28, 56, 30); c.quadraticCurveTo(40, 28, 30, 44); c.closePath(); c.fill(); c.stroke();
+
+    [45, 67].forEach(ex => {
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, 45, 5.5, 6, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#111827'; c.beginPath(); c.arc(ex, 45.5, 3.2, 0, Math.PI * 2); c.fill();
+    });
+    if (cl.glasses) {
+      c.strokeStyle = cl.glasses; c.lineWidth = 2.8; c.fillStyle = 'rgba(186,230,253,0.22)';
+      drawRoundRect(c, 36, 38, 18, 13, 4); c.fill(); c.stroke();
+      drawRoundRect(c, 58, 38, 18, 13, 4); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(54, 44); c.lineTo(58, 44); c.stroke();
+    }
+    c.strokeStyle = '#7c2d12'; c.lineWidth = 2.8; c.lineCap = 'round';
+    c.beginPath(); c.arc(56, 54, 8, 0.2, Math.PI - 0.2); c.stroke();
+    c.restore();
+  }
+
+  function spawnParticles(x, y, color = '#facc15', count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.2 + Math.random() * 3.0;
+      State.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 30 + Math.random() * 18, r: 2 + Math.random() * 2.5 });
+    }
+  }
+
+  function spawnTeamConfetti() {
+    const cols = State.char.confetti || ['#facc15', '#fff'];
+    for (let i = 0; i < 48; i++) {
+      State.particles.push({
+        x: Math.random() * W, y: -10 - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 2.6, vy: 1.5 + Math.random() * 2.8,
+        color: cols[i % cols.length], life: 95 + Math.random() * 40, r: 3.2
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color = '#fde047') {
+    State.popups.push({ x, y, text, color, life: 56 });
+  }
+
+  function triggerCelebrationBanner(title, sub, duration = 115) {
+    State.celebrateTimer = duration;
+    State.celebrateTitle = title;
+    State.celebrateSub = sub;
+    spawnTeamConfetti();
+  }
+
+  function gainBonusCoins(amt, x, y, msg) {
+    State.pocket += amt; State.stageCollected += amt; State.totalCollected += amt;
+    Sound.coin();
+    if (x != null) { addPopup(x, y, msg || `+${amt}🪙`, '#fde047'); spawnParticles(x, y, '#facc15', 8); }
+    updateHUD();
+  }
+
+  function loseCoins(amt, x, y, msg) {
+    const actual = Math.min(State.pocket, amt);
+    State.pocket -= actual; Sound.hit();
+    if (x != null) addPopup(x, y, msg || `-${actual}🪙`, '#f87171');
+    updateHUD();
+  }
+
+  function takeDamage(x, y, msg) {
+    State.hp--; Sound.hit();
+    if (x != null) addPopup(x, y, msg || 'DANO!', '#f87171');
+    updateHUD();
+    if (State.hp <= 0) {
+      showToast('💔 Sem vidas! Reiniciando fase (investimentos salvos!)', 2400);
+      State.hp = State.maxHp; initStageGameplay(State.stageIdx);
+    }
+  }
+
+  function collectRelic(x, y) {
+    if (State.stageRelicGot) return;
+    State.stageRelicGot = true;
+    State.relicMask |= (1 << State.stageIdx);
+    Sound.cheer();
+    addPopup(x, y, `✨ ${getRelicLabel(State.char.id).toUpperCase()}!`, '#fde047');
+    spawnParticles(x, y, '#facc15', 16);
+    showToast(`✨ ${getRelicLabel(State.char.id)} conquistado! (${getRelicCount()}/8)`, 2500);
+    updateHUD();
+  }
+
+  function overlap(ax, ay, aw, ah, bx, by, bw, bh) { return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+
+  /* =========================================================================
+     5. ALL 9 STAGES + SUPREME MODE MINI-GAMES (COINS 10 & 30 EVERYWHERE)
+  ========================================================================= */
+  function initStageGameplay(idx) {
+    State.stageIdx = idx;
+    State.stageCollected = 0;
+    State.stageCoins10 = 0;
+    State.stageCoins30 = 0;
+    State.stageAvailValue = 0;
+    State.stageCapturedValue = 0;
+    State.stageRelicGot = false;
+    State.prevStageWealth = getWealth();
+    State.popups = []; State.particles = []; State.hp = State.maxHp;
+    State.manualPause = false;
+    State.celebrateTimer = 0;
+    State.readyTimer = 135;
+
+    const hints = [
+      'PEGUE MOEDAS 10 E 30, PULE (A) E DESVIE DOS FANTASMAS!',
+      State.char.type === 'soccer' ? 'FAÇA GOLS (A/B) E PEGUE AS MOEDAS 10 E 30 NO CAMPO!' : 'APERTE A TECLA NA BARRA! NOTAS VALEM 10 OU 30!',
+      'ATAQUE (A), USE ESPECIAL (B) • VITÓRIA VALE +150🪙!',
+      'DIRIJA (◀ ▶), PEGUE MOEDAS 10/30 E DESVIE DOS ATALHOS!',
+      'FIQUE NO CÍRCULO, PEGUE CAIXAS VERDES E IGNORE SKINS!',
+      'TROQUE DE PISTA (◀ ▶) OU PULE (A) OS PORTÕES GRÁTIS 7D!',
+      'PLANTE BOMBAS (A) PARA QUEBRAR DÍVIDAS E ACHAR MOEDAS!',
+      'PEGUE MOEDAS E PISE NOS 2 INTERRUPTORES DO TEMPLO!',
+      'MOVA-SE (◀ ▶) E COLETE AS MOEDAS 10 E 30 DA FAMÍLIA!'
+    ];
+    State.readyMsg = hints[idx] || '';
+
+    if (idx === 0) initStage1_Platformer();
+    else if (idx === 1) (State.char.type === 'soccer' ? initStage2_Soccer(false) : initStage2_Dance(false));
+    else if (idx === 2) initStage3_Fighting();
+    else if (idx === 3) initStage4_Racing();
+    else if (idx === 4) initStage5_BattleRoyale();
+    else if (idx === 5) initStage6_Runner();
+    else if (idx === 6) initStage7_Bomberman();
+    else if (idx === 7) initStage8_TombRaider();
+    else if (idx === 8) initStage9_Secret();
+
+    updateHUD();
+    State.running = true;
+    State.paused = false;
+  }
+
+  // --- STAGE 1: ALEX KIDD PLATFORMER ---
+  function initStage1_Platformer() {
+    const coins = [];
+    for (let i = 0; i < 24; i++) {
+      const val = rollCoinVal();
+      registerAvailableCoin(val);
+      coins.push({ x: 160 + i * 76, y: i % 3 === 0 ? 196 : 276, val, got: false });
+    }
+    State.mg = {
+      type: 'platformer', camX: 0, worldW: 2150, frame: 0,
+      p: { x: 40, y: 260, w: 28, h: 38, vx: 0, vy: 0, facing: 1, onG: false, jumps: 0, inv: 0, atk: 0 },
+      plats: [
+        { x: 0, y: 316, w: 720, h: 44 }, { x: 800, y: 316, w: 660, h: 44 }, { x: 1540, y: 316, w: 610, h: 44 },
+        { x: 260, y: 240, w: 120, h: 16 }, { x: 520, y: 192, w: 120, h: 16 },
+        { x: 960, y: 235, w: 130, h: 16 }, { x: 1240, y: 185, w: 120, h: 16 },
+        { x: 1660, y: 235, w: 130, h: 16 }
+      ],
+      blocks: [
+        { x: 565, y: 132, w: 30, h: 30, kind: 'relic', used: false },
+        { x: 1010, y: 170, w: 30, h: 30, kind: 'parcelado', used: false }
+      ],
+      coins,
+      ghosts: [{ x: 480, y: 265, dir: -1 }, { x: 1120, y: 265, dir: -1 }, { x: 1750, y: 265, dir: -1 }],
+      flagX: 2040
+    };
+  }
+
+  function updateStage1() {
+    const m = State.mg, p = m.p; m.frame++;
+    if (State.keys.left) { p.vx = -3.0; p.facing = -1; }
+    else if (State.keys.right) { p.vx = 3.0; p.facing = 1; }
+    else p.vx *= 0.7;
+
+    const maxJumps = State.char.type === 'ballet' ? 2 : 1;
+    if (State.edge.a && p.jumps < maxJumps) { p.vy = -10.4; p.onG = false; p.jumps++; Sound.jump(); }
+    if (State.edge.b && p.atk === 0) { p.atk = 18; Sound.kick(); }
+    if (p.atk > 0) p.atk--;
+    if (p.inv > 0) p.inv--;
+
+    p.vy = Math.min(10, p.vy + 0.46);
+    p.x = Math.max(0, Math.min(m.worldW - p.w, p.x + p.vx));
+    const prevBot = p.y + p.h;
+    p.y += p.vy; p.onG = false;
+
+    for (const pl of m.plats) {
+      if (p.x + p.w > pl.x && p.x < pl.x + pl.w && p.vy >= 0 && prevBot <= pl.y + 10 && p.y + p.h >= pl.y) {
+        p.y = pl.y - p.h; p.vy = 0; p.onG = true; p.jumps = 0;
+      }
+    }
+    if (p.y > H + 30) { takeDamage(p.x, 260, 'BURACO!'); p.x = Math.max(40, p.x - 120); p.y = 180; p.vy = 0; }
+
+    for (const b of m.blocks) {
+      if (!b.used && overlap(p.x, p.y, p.w, p.h, b.x, b.y, b.w, b.h)) {
+        b.used = true;
+        if (b.kind === 'relic') collectRelic(b.x + 15, b.y + 15);
+        else {
+          gainBonusCoins(30, b.x, b.y, '+30 DÍVIDA!');
+          State.debtTurns += 3; State.everHadDebt = true;
+          showToast('⛓️ Bloco Parcelado: +30 agora, mas -15 nas próximas 3 fases (-45)!', 2600);
+        }
+      }
+    }
+
+    for (const c of m.coins) if (!c.got && overlap(p.x, p.y, p.w, p.h, c.x - 11, c.y - 11, 22, 22)) {
+      c.got = true; collectTypedCoin(c.val, c.x, c.y);
+    }
+
+    for (let i = m.ghosts.length - 1; i >= 0; i--) {
+      const g = m.ghosts[i]; g.x += g.dir * 0.8;
+      if (g.x < 300 || g.x > 1950) g.dir *= -1;
+      if (p.atk > 0 && overlap(p.x - 18, p.y, p.w + 36, p.h, g.x, g.y, 28, 30)) {
+        m.ghosts.splice(i, 1); gainBonusCoins(15, g.x, g.y, '+15🪙'); continue;
+      }
+      if (p.inv === 0 && overlap(p.x, p.y, p.w, p.h, g.x, g.y, 28, 30)) {
+        p.inv = 65;
+        loseCoins(Math.ceil(State.pocket * 0.15), p.x, p.y, '-15% INFLAÇÃO');
+        takeDamage(p.x, p.y - 16, 'INFLAÇÃO!');
+      }
+    }
+
+    m.camX = Math.max(0, Math.min(m.worldW - W, p.x - W * 0.35));
+    if (p.x >= m.flagX) finishCurrentStage();
+  }
+
+  function drawStage1() {
+    const m = State.mg;
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.65, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0284c7';
+    for (let i = -1; i < 6; i++) {
+      const hx = i * 190 - (m.camX * 0.2) % 190;
+      ctx.beginPath(); ctx.moveTo(hx, H); ctx.quadraticCurveTo(hx + 95, 165, hx + 190, H); ctx.fill();
+    }
+    ctx.fillStyle = '#059669';
+    for (let i = -1; i < 7; i++) {
+      const hx = i * 150 - (m.camX * 0.4) % 150;
+      ctx.beginPath(); ctx.moveTo(hx, H); ctx.quadraticCurveTo(hx + 75, 228, hx + 150, H); ctx.fill();
+    }
+
+    ctx.save(); ctx.translate(-Math.round(m.camX), 0);
+    for (const pl of m.plats) {
+      const soil = ctx.createLinearGradient(0, pl.y, 0, pl.y + pl.h);
+      soil.addColorStop(0, '#92400e'); soil.addColorStop(1, '#451a03');
+      ctx.fillStyle = soil; drawRoundRect(ctx, pl.x, pl.y, pl.w, pl.h, 5); ctx.fill();
+      ctx.fillStyle = '#22c55e'; drawRoundRect(ctx, pl.x - 1, pl.y, pl.w + 2, 10, 4); ctx.fill();
+    }
+    for (const b of m.blocks) {
+      ctx.fillStyle = b.used ? '#475569' : (b.kind === 'relic' ? '#0284c7' : '#b91c1c');
+      drawRoundRect(ctx, b.x, b.y, b.w, b.h, 6); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      if (b.kind === 'relic' && !b.used) drawRelicCanvas(ctx, b.x + 15, b.y + 15, 11, State.char.id, m.frame);
+      else { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(b.kind === 'relic' ? '✓' : '⛓', b.x + 8, b.y + 20); }
+    }
+    for (const c of m.coins) if (!c.got) drawCoinTyped(ctx, c.x, c.y, c.val, m.frame);
+    for (const g of m.ghosts) {
+      const gy = g.y + Math.sin(m.frame * 0.1 + g.x) * 4;
+      const gg = ctx.createLinearGradient(g.x, gy, g.x, gy + 32);
+      gg.addColorStop(0, '#d8b4fe'); gg.addColorStop(1, '#581c87');
+      ctx.fillStyle = gg; ctx.beginPath();
+      ctx.arc(g.x + 14, gy + 13, 13, Math.PI, 0); ctx.lineTo(g.x + 27, gy + 30); ctx.lineTo(g.x + 1, gy + 30); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(g.x + 7, gy + 10, 4, 5); ctx.fillRect(g.x + 17, gy + 10, 4, 5);
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(m.flagX, 224, 6, 92);
+    ctx.fillStyle = '#16a34a'; ctx.fillRect(m.flagX + 6, 228, 36, 22);
+    drawCharSprite(ctx, State.char, m.p.x, m.p.y, m.p.w, m.p.h, m.p.facing, m.frame);
+    ctx.restore();
+    drawHudBanner('FASE 1: VILA DA MESADA • MOEDAS 10 & 30 ATÉ A BANDEIRA!');
+  }
+
+  // --- STAGE 2A & SUPREMO: ARCADE SOCCER WITH ANTI-CORNER-LOCK, TIRO DE META & TEAM GOAL SHOUT ---
+  function initStage2_Soccer(isSupremo, rivalName = 'Rival FC', aiSpeed = 1.2) {
+    const pitchCoins = [];
+    if (!isSupremo) {
+      for (let i = 0; i < 10; i++) {
+        const val = rollCoinVal();
+        registerAvailableCoin(val);
+        pitchCoins.push({ x: 110 + Math.random() * 420, y: 65 + Math.random() * 230, val, got: false });
+      }
+    }
+    State.mg = {
+      type: 'soccer', isSupremo, rivalName, aiSpeed, pitchCoins,
+      timer: 55, overtime: false, pScore: 0, eScore: 0, frame: 0,
+      p: { x: 180, y: 180, vx: 0, vy: 0, facing: 1, cd: 0 },
+      ai: { x: 460, y: 180 }, gk: { x: 590, y: 180, dir: 1 },
+      ball: { x: 320, y: 180, vx: 0, vy: 0, lastX: 320, lastY: 180 },
+      stuckFrames: 0, graceTimer: 0, kickBannerTimer: 0, kickBannerSub: ''
+    };
+  }
+
+  function triggerGoalKick(possessionSide) {
+    const m = State.mg;
+    Sound.whistle();
+    m.stuckFrames = 0;
+    m.graceTimer = 60;
+    m.kickBannerTimer = 110;
+    if (possessionSide === 'player') {
+      m.kickBannerSub = 'POSSE: ' + State.char.name.toUpperCase();
+      m.p.x = 58; m.p.y = 162; m.p.facing = 1;
+      m.ball.x = 96; m.ball.y = 180; m.ball.vx = 1.2; m.ball.vy = 0;
+      m.ai.x = 340; m.ai.y = 180;
+    } else {
+      m.kickBannerSub = 'POSSE: ' + m.rivalName.toUpperCase();
+      m.ai.x = 552; m.ai.y = 180;
+      m.ball.x = 524; m.ball.y = 180; m.ball.vx = -4.0; m.ball.vy = (Math.random() - 0.5) * 1.4;
+      m.p.x = 300; m.p.y = 162; m.p.facing = 1;
+    }
+    m.ball.lastX = m.ball.x; m.ball.lastY = m.ball.y;
+  }
+
+  function updateSoccer() {
+    const m = State.mg, p = m.p, b = m.ball; m.frame++;
+    if (m.graceTimer > 0) m.graceTimer--;
+    if (m.kickBannerTimer > 0) m.kickBannerTimer--;
+
+    if (!m.overtime) m.timer -= 1 / 60;
+    if (m.timer <= 0 && !m.overtime) {
+      if (m.isSupremo && m.pScore === m.eScore) { m.overtime = true; showToast('⚡ PRORROGAÇÃO — GOL DE OURO!', 2200); }
+      else if (m.isSupremo && m.pScore < m.eScore) { showToast('💔 Derrota! Tente novamente esta partida!', 2200); initStage2_Soccer(true, m.rivalName, m.aiSpeed); return; }
+      else { if (m.isSupremo) finishSupremoMatch(m.pScore); else finishCurrentStage(); return; }
+    }
+
+    const spd = 2.95 + (m.isSupremo ? Math.min(0.6, getInvested() / 2000) : 0);
+    p.vx = (State.keys.right ? spd : 0) - (State.keys.left ? spd : 0);
+    p.vy = (State.keys.down ? spd : 0) - (State.keys.up ? spd : 0);
+    if (p.vx !== 0) p.facing = Math.sign(p.vx);
+    p.x = Math.max(24, Math.min(W - 44, p.x + p.vx));
+    p.y = Math.max(28, Math.min(H - 44, p.y + p.vy));
+    if (p.cd > 0) p.cd--;
+
+    // Collect pitch coins in F2
+    for (const c of m.pitchCoins) {
+      if (!c.got && Math.hypot(c.x - (p.x + 14), c.y - (p.y + 18)) < 24) {
+        c.got = true; collectTypedCoin(c.val, c.x, c.y);
+      }
+    }
+
+    const aiMult = m.graceTimer > 0 ? 0.35 : 1.0;
+    const dx = b.x - m.ai.x, dy = b.y - m.ai.y, d = Math.hypot(dx, dy) || 1;
+    m.ai.x = Math.max(36, Math.min(W - 44, m.ai.x + (dx / d) * m.aiSpeed * aiMult));
+    m.ai.y = Math.max(36, Math.min(H - 36, m.ai.y + (dy / d) * m.aiSpeed * aiMult));
+
+    m.gk.y += m.gk.dir * (m.aiSpeed * 0.85);
+    if (m.gk.y < 125 || m.gk.y > 235) m.gk.dir *= -1;
+
+    if (Math.hypot(b.x - (p.x + 14), b.y - (p.y + 18)) < 28) {
+      if (State.edge.b && p.cd === 0) { b.vx = 8.2; b.vy = p.vy * 0.5; p.cd = 45; Sound.kick(); addPopup(p.x, p.y, State.char.special, '#fde047'); }
+      else if (State.edge.a) { b.vx = 6.0; b.vy = p.vy * 0.6; Sound.kick(); }
+      else { b.vx = p.vx * 1.15 + 1.4; b.vy = p.vy * 1.15; }
+    }
+
+    if (m.graceTimer === 0 && Math.hypot(b.x - m.ai.x, b.y - m.ai.y) < 22) {
+      const nearCorner = (b.x < 85 || b.x > W - 85) && (b.y < 85 || b.y > H - 85);
+      if (nearCorner) {
+        b.vx = ((W / 2 - b.x) / 140) * 4.5;
+        b.vy = ((H / 2 - b.y) / 140) * 4.5;
+      } else {
+        b.vx = -4.0; b.vy = (H / 2 - b.y) * 0.015 + (Math.random() - 0.5) * 2.0;
+      }
+    }
+    if (Math.hypot(b.x - m.gk.x, b.y - m.gk.y) < 22) { b.vx = -5.0; b.vy = (Math.random() - 0.5) * 3.5; }
+
+    b.x += b.vx; b.y += b.vy; b.vx *= 0.96; b.vy *= 0.96;
+
+    if ((b.x < 54 || b.x > W - 54) && (b.y < 68 || b.y > H - 54)) {
+      b.vx += (W / 2 - b.x) * 0.0045;
+      b.vy += (H / 2 - b.y) * 0.0045;
+    }
+
+    if (b.y < 28 || b.y > H - 20) { b.vy *= -1; b.y = Math.max(28, Math.min(H - 20, b.y)); }
+
+    if (b.x > W - 18) {
+      if (b.y > 120 && b.y < 240) {
+        m.pScore++;
+        Sound.goalCrowd();
+        triggerCelebrationBanner(State.char.goalShout, m.isSupremo ? 'PRÊMIO +50🪙 POR GOL!' : '+30🪙 DE BÔNUS PELO GOL!', 110);
+        if (!m.isSupremo) {
+          gainBonusCoins(30, 320, 140, '+30🪙 GOL!');
+          if (m.pScore >= 2) collectRelic(320, 110);
+        } else {
+          State.supPrizes += 50;
+          if (m.overtime) { finishSupremoMatch(m.pScore); return; }
+        }
+        resetSoccerPositions(); return;
+      } else { b.vx *= -0.85; b.x = W - 18; }
+    } else if (b.x < 18) {
+      if (b.y > 120 && b.y < 240) {
+        m.eScore++; Sound.hit(); addPopup(320, 140, 'GOL RIVAL!', '#f87171');
+        if (m.overtime) { initStage2_Soccer(true, m.rivalName, m.aiSpeed); return; }
+        resetSoccerPositions(); return;
+      } else { b.vx *= -0.85; b.x = 18; }
+    }
+
+    const moved = Math.hypot(b.x - b.lastX, b.y - b.lastY);
+    const nearCorner = (b.x < 92 || b.x > W - 92) && (b.y < 105 || b.y > H - 105);
+    const bothClose = Math.hypot(b.x - (p.x + 14), b.y - (p.y + 18)) < 58 && Math.hypot(b.x - m.ai.x, b.y - m.ai.y) < 58;
+    const pinned = (b.x < 34 || b.x > W - 34 || b.y < 42 || b.y > H - 34) && bothClose;
+    if (m.graceTimer === 0 && (nearCorner || pinned) && moved < 1.35) {
+      m.stuckFrames++;
+      if (m.stuckFrames >= 48) triggerGoalKick(b.x < W / 2 ? 'player' : 'ai');
+    } else {
+      m.stuckFrames = Math.max(0, m.stuckFrames - 2);
+    }
+    b.lastX = b.x; b.lastY = b.y;
+  }
+
+  function resetSoccerPositions() {
+    const m = State.mg;
+    m.p.x = 180; m.p.y = 180; m.ai.x = 460; m.ai.y = 180;
+    m.ball.x = 320; m.ball.y = 180; m.ball.vx = 0; m.ball.vy = 0;
+    m.ball.lastX = 320; m.ball.lastY = 180; m.stuckFrames = 0; m.graceTimer = 30;
+  }
+
+  function drawSoccer() {
+    const m = State.mg;
+    for (let i = 0; i < 10; i++) { ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#16a34a'; ctx.fillRect(i * 64, 0, 64, H); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(18, 28, W - 36, H - 44);
+    ctx.beginPath(); ctx.moveTo(W / 2, 28); ctx.lineTo(W / 2, H - 16); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, H / 2 + 6, 48, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeRect(18, 102, 54, 156); ctx.strokeRect(W - 72, 102, 54, 156);
+    [0, W - 18].forEach(gx => { ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(gx, 120, 18, 120); ctx.strokeStyle = '#fff'; ctx.strokeRect(gx, 120, 18, 120); });
+
+    for (const c of m.pitchCoins) if (!c.got) drawCoinTyped(ctx, c.x, c.y, c.val, m.frame);
+
+    const rival = { type: 'soccer', colors: { hair: '#111', skin: '#e8b48e', c1: '#dc2626', c2: '#991b1b', shorts: '#111', shoes: '#fff' } };
+    const gk = { type: 'soccer', colors: { hair: '#292524', skin: '#f1c29b', c1: '#f59e0b', c2: '#111827', shorts: '#111827', shoes: '#facc15' } };
+    drawCharSprite(ctx, State.char, m.p.x, m.p.y, 28, 38, m.p.facing, m.frame);
+    drawCharSprite(ctx, rival, m.ai.x - 14, m.ai.y - 19, 28, 38, -1, m.frame);
+    drawCharSprite(ctx, gk, m.gk.x - 14, m.gk.y - 19, 28, 38, -1, m.frame);
+
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(m.ball.x, m.ball.y, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    if (m.kickBannerTimer > 0) {
+      ctx.save();
+      drawRoundRect(ctx, W / 2 - 150, 56, 300, 52, 12);
+      ctx.fillStyle = 'rgba(15, 23, 52, 0.92)'; ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '900 16px "Orbitron", sans-serif'; ctx.fillStyle = '#fde047';
+      ctx.fillText('TIRO DE META!', W / 2, 79);
+      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#bae6fd';
+      ctx.fillText(m.kickBannerSub, W / 2, 98);
+      ctx.restore();
+    }
+    drawHudBanner(`${State.char.name} ${m.pScore} x ${m.eScore} ${m.rivalName}  •  ⏱ ${Math.max(0, Math.ceil(m.timer))}s`);
+  }
+
+  // --- STAGE 2B & SUPREMO: BALLET RHYTHM DANCE ---
+  function initStage2_Dance(isSupremo, perfName = 'Palco da Constância', speed = 1.25, specialType = 'normal') {
+    const notes = [];
+    const lanes = ['left', 'down', 'right', 'a'];
+    for (let i = 0; i < 22; i++) {
+      const lane = (i % 4 === 3 && specialType !== 'normal') ? (specialType === 'jete' ? 'b' : 'a') : lanes[Math.floor(Math.random() * 4)];
+      const val = rollCoinVal();
+      if (!isSupremo) registerAvailableCoin(val);
+      notes.push({ lane, y: -i * 126 - 80, val, hit: false, missed: false, special: (i % 6 === 5 && specialType !== 'normal') ? specialType : null });
+    }
+    State.mg = { type: 'dance', isSupremo, perfName, speed, specialType, notes, combo: 0, maxCombo: 0, hits: 0, total: notes.length, frame: 0 };
+  }
+
+  function updateDance() {
+    const m = State.mg; m.frame++; const hitY = 290; let remaining = 0;
+    const pressed = ['left', 'down', 'right', 'a', 'b'].filter(k => State.edge[k]);
+    for (const n of m.notes) {
+      if (n.hit || n.missed) continue;
+      remaining++; n.y += m.speed;
+      if (pressed.includes(n.lane) && Math.abs(n.y - hitY) < 52) {
+        n.hit = true; m.hits++; m.combo++; if (m.combo > m.maxCombo) m.maxCombo = m.combo;
+        Sound.note(m.combo);
+        if (!m.isSupremo) {
+          collectTypedCoin(n.val, 320, 220, n.val === 30 ? `+30💎 COMBO ${m.combo}x!` : `+10🪙 COMBO ${m.combo}x!`);
+          if (m.combo >= 8) collectRelic(320, 160);
+        } else {
+          State.supPrizes += 15;
+          spawnParticles(340, hitY, '#f472b6', 8);
+          addPopup(320, 220, n.special ? `✨ ${n.special.toUpperCase()}!` : `PERFEITO! ${m.combo}x`, '#f472b6');
+        }
+      } else if (n.y > hitY + 54) { n.missed = true; m.combo = 0; }
+    }
+    if (remaining === 0) { if (m.isSupremo) finishSupremoBallet(m.hits / m.total, m.maxCombo); else finishCurrentStage(); }
+  }
+
+  function drawDance() {
+    const m = State.mg;
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1e0b36'); bg.addColorStop(0.7, '#3b0764'); bg.addColorStop(1, '#581c87');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#78350f'; ctx.fillRect(0, 242, W, H - 242);
+    drawCharSprite(ctx, State.char, 62, 162 + Math.sin(m.frame * 0.14) * 5, 62, 86, 1, m.frame);
+
+    const laneX = { left: 220, down: 300, right: 380, a: 460, b: 540 };
+    const laneLbl = { left: '◀', down: '▼', right: '▶', a: 'A', b: 'B' };
+    const laneCol = { left: '#38bdf8', down: '#a855f7', right: '#ec4899', a: '#f43f5e', b: '#facc15' };
+
+    drawRoundRect(ctx, 190, 272, 380, 38, 10);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.18)'; ctx.fill();
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+
+    for (const k of ['left', 'down', 'right', 'a', 'b']) {
+      drawRoundRect(ctx, laneX[k] - 20, 275, 40, 32, 8);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.fill();
+      ctx.strokeStyle = laneCol[k]; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '800 13px "Orbitron", sans-serif';
+      ctx.fillText(laneLbl[k], laneX[k] - 6, 296);
+    }
+
+    for (const n of m.notes) {
+      if (n.hit || n.missed || n.y < -20) continue;
+      const nx = laneX[n.lane];
+      drawRoundRect(ctx, nx - 18, n.y - 13, 36, 26, 7);
+      ctx.fillStyle = n.val === 30 ? '#34d399' : (n.special ? '#facc15' : laneCol[n.lane]); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '900 11px "Orbitron", sans-serif';
+      ctx.fillText(laneLbl[n.lane], nx - 5, n.y + 4);
+    }
+    drawHudBanner(`${m.perfName} • ACERTOS ${m.hits}/${m.total} • COMBO ${m.combo}x`);
+  }
+
+  // --- STAGE 3: 2-ROUND FIGHTING (+150 VICTORY BONUS + 10/30 COIN DROPS) ---
+  function initStage3_Fighting() {
+    State.mg = {
+      type: 'fighting', round: 1, pWins: 0, eWins: 0, frame: 0,
+      p: { x: 140, y: 240, vy: 0, hp: 100, sp: Math.min(100, Math.round(getInvested() / 4)), cd: 0, atk: 0 },
+      e: { x: 460, y: 240, hp: 100, cd: 55, atk: 0 }, proj: [], drops: []
+    };
+  }
+
+  function updateFighting() {
+    const m = State.mg, p = m.p, e = m.e; m.frame++;
+    p.sp = Math.min(100, p.sp + 0.30 + Math.min(0.6, getInvested() / 800));
+    if (State.keys.left) p.x = Math.max(40, p.x - 3.2);
+    if (State.keys.right) p.x = Math.min(W - 80, p.x + 3.2);
+    if (State.edge.up && p.y >= 240) { p.vy = -10; Sound.jump(); }
+    p.vy += 0.52; p.y = Math.min(240, p.y + p.vy); if (p.y >= 240) p.vy = 0;
+    if (p.cd > 0) p.cd--; if (p.atk > 0) p.atk--;
+
+    if (State.edge.a && p.cd === 0) {
+      p.cd = 18; p.atk = 12; Sound.kick();
+      if (Math.abs(p.x - e.x) < 74) {
+        e.hp -= 16; Sound.bossHit(); addPopup(e.x, e.y, '-16!', '#fde047');
+        const val = rollCoinVal(); registerAvailableCoin(val);
+        m.drops.push({ x: e.x + 12, y: 268, val, life: 260 });
+      }
+    }
+    if (State.edge.b && p.sp >= 100) {
+      p.sp = 0; Sound.cheer();
+      m.proj.push({ x: p.x + 30, y: p.y + 18, vx: 7.2, dmg: 35 });
+      addPopup(p.x, p.y - 16, State.char.special, '#38bdf8');
+    }
+
+    for (let i = m.drops.length - 1; i >= 0; i--) {
+      const dr = m.drops[i]; dr.life--;
+      if (Math.abs(dr.x - (p.x + 20)) < 32 && Math.abs(dr.y - (p.y + 28)) < 36) {
+        collectTypedCoin(dr.val, dr.x, dr.y); m.drops.splice(i, 1); continue;
+      }
+      if (dr.life <= 0) m.drops.splice(i, 1);
+    }
+
+    if (e.cd > 0) e.cd--;
+    if (Math.abs(e.x - p.x) > 58) e.x += Math.sign(p.x - e.x) * 1.1;
+    else if (e.cd === 0) { e.cd = 92; p.hp -= 10; Sound.hit(); addPopup(p.x, p.y, '-10', '#f87171'); }
+
+    for (let i = m.proj.length - 1; i >= 0; i--) {
+      const pr = m.proj[i]; pr.x += pr.vx;
+      if (overlap(pr.x - 12, pr.y - 12, 24, 24, e.x, e.y, 40, 56)) {
+        e.hp -= pr.dmg; m.proj.splice(i, 1); Sound.bossHit();
+        if (e.hp <= 0) collectRelic(e.x, e.y);
+      } else if (pr.x > W) m.proj.splice(i, 1);
+    }
+
+    if (e.hp <= 0) {
+      m.pWins++;
+      if (m.pWins >= 2) {
+        gainBonusCoins(150, 320, 120, '+150🪙 VITÓRIA!');
+        triggerCelebrationBanner('VITÓRIA NO DUELO!', '+150 MOEDAS DE PRÊMIO!', 90);
+        setTimeout(() => finishCurrentStage(), 1200);
+        State.paused = true;
+        return;
+      }
+      gainBonusCoins(50, 320, 120, 'K.O.! +50🪙');
+      m.round++; p.hp = 100; e.hp = 100; p.x = 140; e.x = 460;
+    } else if (p.hp <= 0) {
+      m.eWins++; if (m.eWins >= 2) { initStage3_Fighting(); return; }
+      m.round++; p.hp = 100; e.hp = 100; p.x = 140; e.x = 460;
+    }
+  }
+
+  function drawFighting() {
+    const m = State.mg, p = m.p, e = m.e;
+    const sky = ctx.createLinearGradient(0, 0, 0, 292);
+    sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.6, '#4c1d95'); sky.addColorStop(1, '#be123c');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 292);
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, 292, W, 68);
+
+    const drawBar = (x, y, w, h, pct, col) => {
+      drawRoundRect(ctx, x, y, w, h, 5); ctx.fillStyle = '#0f172a'; ctx.fill();
+      if (pct > 0) { drawRoundRect(ctx, x + 2, y + 2, (w - 4) * pct, h - 4, 3); ctx.fillStyle = col; ctx.fill(); }
+      drawRoundRect(ctx, x, y, w, h, 5); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke();
+    };
+    drawBar(22, 16, 232, 18, Math.max(0, p.hp) / 100, '#22c55e');
+    drawBar(386, 16, 232, 18, Math.max(0, e.hp) / 100, '#ef4444');
+    drawBar(22, 40, 175, 11, p.sp / 100, p.sp >= 100 ? '#38bdf8' : '#818cf8');
+
+    ctx.fillStyle = '#fde047'; ctx.font = '800 12px "Orbitron", sans-serif';
+    ctx.fillText(`R${m.round} (${m.pWins}x${m.eWins})`, 276, 30);
+
+    for (const dr of m.drops) drawCoinTyped(ctx, dr.x, dr.y, dr.val, m.frame);
+    drawCharSprite(ctx, State.char, p.x, p.y, 42, 56, 1, m.frame);
+    ctx.fillStyle = '#dc2626'; drawRoundRect(ctx, e.x + 4, e.y + 18, 34, 36, 8); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(e.x + 21, e.y + 12, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(e.x + 10, e.y + 9, 16, 5);
+    for (const pr of m.proj) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(pr.x, pr.y, 14, 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  // --- STAGE 4: MARIO KART 64 RACING ---
+  function initStage4_Racing() { State.mg = { type: 'racing', timer: 38, px: 320, spin: 0, items: [], frame: 0, relicSpawned: false }; }
+  function updateRacing() {
+    const m = State.mg; m.frame++; m.timer -= 1 / 60;
+    if (m.timer <= 0) { finishCurrentStage(); return; }
+    if (m.spin > 0) m.spin--;
+    else { if (State.keys.left) m.px = Math.max(150, m.px - 3.3); if (State.keys.right) m.px = Math.min(490, m.px + 3.3); }
+    const spd = State.keys.a ? 2.6 : 1.8;
+    if (m.frame % 66 === 0) {
+      let kind = Math.random() < 0.65 ? 'coin' : 'shortcut';
+      if (!m.relicSpawned && m.timer < 20) { kind = 'relic'; m.relicSpawned = true; }
+      const val = kind === 'coin' ? rollCoinVal() : 0;
+      if (kind === 'coin') registerAvailableCoin(val);
+      m.items.push({ kind, val, x: 170 + Math.random() * 300, y: 92 });
+    }
+    for (let i = m.items.length - 1; i >= 0; i--) {
+      const it = m.items[i]; it.y += spd;
+      if (Math.abs(it.x - m.px) < 28 && Math.abs(it.y - 295) < 28) {
+        if (it.kind === 'coin') collectTypedCoin(it.val, m.px, 280);
+        else if (it.kind === 'relic') collectRelic(m.px, 280);
+        else { m.spin = 28; loseCoins(15, m.px, 280, 'ATALHO FALHOU!'); }
+        m.items.splice(i, 1); continue;
+      }
+      if (it.y > H + 20) m.items.splice(i, 1);
+    }
+  }
+  function drawRacing() {
+    const m = State.mg, horizon = 92;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#1d4ed8'); sky.addColorStop(1, '#7dd3fc');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = '#15803d'; ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(260, horizon); ctx.lineTo(380, horizon); ctx.lineTo(545, H); ctx.lineTo(95, H); ctx.closePath(); ctx.fill();
+
+    for (const it of m.items) {
+      if (it.kind === 'coin') drawCoinTyped(ctx, it.x, it.y, it.val, m.frame);
+      else if (it.kind === 'relic') drawRelicCanvas(ctx, it.x, it.y, 13, State.char.id, m.frame);
+      else {
+        drawRoundRect(ctx, it.x - 28, it.y - 12, 56, 24, 6);
+        ctx.fillStyle = '#dc2626'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText('ATALHO!', it.x - 21, it.y + 3);
+      }
+    }
+    ctx.save(); ctx.translate(m.px, 298);
+    if (m.spin > 0) ctx.rotate(m.spin * 0.4);
+    ctx.fillStyle = State.char.colors.c1; drawRoundRect(ctx, -18, -14, 36, 36, 9); ctx.fill();
+    drawCharSprite(ctx, State.char, -14, -26, 28, 36, 1, m.frame);
+    ctx.restore();
+    drawHudBanner(`PISTA DO LONGO PRAZO • ⏱ ${Math.ceil(m.timer)}s • SEGURE A = TURBO`);
+  }
+
+  // --- STAGE 5: BATTLE ROYALE (ILHA DAS SKINS) ---
+  function initStage5_BattleRoyale() {
+    const boxes = [
+      { kind: 'green', val: rollCoinVal(), x: 180, y: 120 },
+      { kind: 'gold', val: 0, x: 460, y: 120, resisted: false },
+      { kind: 'green', val: rollCoinVal(), x: 460, y: 240 },
+      { kind: 'gold', val: 0, x: 180, y: 240, resisted: false },
+      { kind: 'relic', val: 0, x: 320, y: 70 }
+    ];
+    boxes.forEach(b => { if (b.kind === 'green') registerAvailableCoin(b.val); });
+    State.mg = { type: 'br', timer: 38, px: 320, py: 180, stormR: 340, skinFlash: 0, frame: 0, boxes };
+  }
+  function updateBattleRoyale() {
+    const m = State.mg; m.frame++; m.timer -= 1 / 60; m.stormR = Math.max(105, 340 - (38 - m.timer) * 4.0);
+    if (m.timer <= 0) { finishCurrentStage(); return; }
+    if (m.skinFlash > 0) m.skinFlash--;
+    const spd = 2.6;
+    if (State.keys.left) m.px = Math.max(20, m.px - spd); if (State.keys.right) m.px = Math.min(W - 20, m.px + spd);
+    if (State.keys.up) m.py = Math.max(24, m.py - spd); if (State.keys.down) m.py = Math.min(H - 20, m.py + spd);
+    if (Math.hypot(m.px - 320, m.py - 180) > m.stormR && m.frame % 75 === 0) takeDamage(m.px, m.py, 'TEMPESTADE!');
+    if (m.frame % 130 === 0) {
+      const ang = Math.random() * Math.PI * 2, dist = Math.random() * (m.stormR - 30);
+      const isGreen = Math.random() < 0.55;
+      const val = isGreen ? rollCoinVal() : 0;
+      if (isGreen) registerAvailableCoin(val);
+      m.boxes.push({ kind: isGreen ? 'green' : 'gold', val, x: 320 + Math.cos(ang) * dist, y: 180 + Math.sin(ang) * dist, resisted: false });
+    }
+    for (let i = m.boxes.length - 1; i >= 0; i--) {
+      const b = m.boxes[i], d = Math.hypot(m.px - b.x, m.py - b.y);
+      if (d < 26) {
+        if (b.kind === 'green') collectTypedCoin(b.val, b.x, b.y);
+        else if (b.kind === 'relic') collectRelic(b.x, b.y);
+        else { m.skinFlash = 240; loseCoins(40, b.x, b.y, 'SKIN CARA -40!'); showToast('A skin durou 5s; investidas, essas moedas renderiam o jogo todo!', 2400); }
+        m.boxes.splice(i, 1);
+      } else if (b.kind === 'gold' && !b.resisted && d < 65) {
+        b.resisted = true; gainBonusCoins(15, m.px, m.py - 14, '+15 RESISTIU!');
+      }
+    }
+  }
+  function drawBattleRoyale() {
+    const m = State.mg;
+    ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(320, 180, m.stormR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(126, 34, 206, 0.44)'; ctx.fill();
+    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(320, 180, m.stormR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    for (const b of m.boxes) {
+      if (b.kind === 'relic') { drawRelicCanvas(ctx, b.x, b.y, 13, State.char.id, m.frame); continue; }
+      if (b.kind === 'green') { drawCoinTyped(ctx, b.x, b.y, b.val, m.frame); continue; }
+      drawRoundRect(ctx, b.x - 15, b.y - 14, 30, 28, 6);
+      ctx.fillStyle = '#f59e0b'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText('SKIN', b.x - 11, b.y + 3);
+    }
+    drawCharSprite(ctx, State.char, m.px - 15, m.py - 20, 30, 40, 1, m.frame);
+    drawHudBanner(`ILHA DAS SKINS • SOBREVIVA: ${Math.ceil(m.timer)}s • IGNORE SKINS!`);
+  }
+
+  // --- STAGE 6: ENDLESS RUNNER (FUGA DAS ASSINATURAS) ---
+  function initStage6_Runner() { State.mg = { type: 'runner', timer: 38, lane: 1, jumpZ: 0, vz: 0, vampires: 0, objs: [], frame: 0, relicSpawned: false }; }
+  function updateRunner() {
+    const m = State.mg; m.frame++; m.timer -= 1 / 60;
+    if (m.timer <= 0) { finishCurrentStage(); return; }
+    if (State.edge.left) m.lane = Math.max(0, m.lane - 1);
+    if (State.edge.right) m.lane = Math.min(2, m.lane + 1);
+    if (State.edge.a && m.jumpZ === 0) { m.vz = 9.2; Sound.jump(); }
+    m.jumpZ = Math.max(0, m.jumpZ + m.vz); m.vz = m.jumpZ > 0 ? m.vz - 0.50 : 0;
+    if (m.vampires > 0 && m.frame % 90 === 0) loseCoins(3 * m.vampires, 320, 260, `-${3 * m.vampires} FATURA!`);
+    if (m.frame % 76 === 0) {
+      let kind = Math.random() < 0.58 ? 'coin' : 'gate';
+      if (!m.relicSpawned && m.timer < 20) { kind = 'relic'; m.relicSpawned = true; }
+      const val = kind === 'coin' ? rollCoinVal() : 0;
+      if (kind === 'coin') registerAvailableCoin(val);
+      m.objs.push({ kind, val, lane: Math.floor(Math.random() * 3), y: -20, passed: false });
+    }
+    for (let i = m.objs.length - 1; i >= 0; i--) {
+      const o = m.objs[i]; o.y += 1.9;
+      if (Math.abs(o.y - 285) < 24 && o.lane === m.lane && m.jumpZ < 18) {
+        if (o.kind === 'coin') collectTypedCoin(o.val, 200 + m.lane * 120, 270);
+        else if (o.kind === 'relic') collectRelic(200 + m.lane * 120, 270);
+        else { m.vampires++; Sound.hit(); addPopup(200 + m.lane * 120, 260, 'VAMPIRO -3/s!', '#f87171'); }
+        m.objs.splice(i, 1); continue;
+      }
+      if (o.kind === 'gate' && !o.passed && o.y > 305) { o.passed = true; gainBonusCoins(15, 320, 240, '+15 RESISTIU!'); }
+      if (o.y > H + 20) m.objs.splice(i, 1);
+    }
+  }
+  function drawRunner() {
+    const m = State.mg;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+    for (let l = 0; l < 3; l++) { ctx.fillStyle = '#1e293b'; ctx.fillRect(140 + l * 120, 0, 114, H); }
+    for (const o of m.objs) {
+      const x = 197 + o.lane * 120;
+      if (o.kind === 'coin') drawCoinTyped(ctx, x, o.y, o.val, m.frame);
+      else if (o.kind === 'relic') drawRelicCanvas(ctx, x, o.y, 13, State.char.id, m.frame);
+      else {
+        drawRoundRect(ctx, x - 44, o.y - 14, 88, 28, 7); ctx.fillStyle = '#22c55e'; ctx.fill();
+        ctx.fillStyle = '#052e16'; ctx.font = '900 10px "Orbitron", sans-serif'; ctx.fillText('GRATIS 7D', x - 34, o.y + 4);
+      }
+    }
+    const px = 197 + m.lane * 120;
+    drawCharSprite(ctx, State.char, px - 15, 268 - m.jumpZ, 30, 40, 1, m.frame);
+    drawHudBanner(`FUGA DAS ASSINATURAS • ⏱ ${Math.ceil(m.timer)}s • VAMPIROS: ${m.vampires}`);
+  }
+
+  // --- STAGE 7: BOMBERMAN + MECA-TIGRINHO BOSS (+350 VICTORY BONUS) ---
+  function initStage7_Bomberman() {
+    const bricks = [];
+    for (let r = 1; r < 6; r++) for (let c = 2; c < 11; c++) {
+      if ((r + c) % 2 === 0) {
+        const isRel = (r === 1 && c === 9);
+        const val = isRel ? 0 : rollCoinVal();
+        if (!isRel) registerAvailableCoin(val);
+        bricks.push({ x: c * 48, y: r * 48 + 20, relic: isRel, val });
+      }
+    }
+    State.mg = {
+      type: 'bomber', phase: 1, timer: 34, frame: 0, bossReadyDone: false,
+      p: { x: 64, y: 80, cd: 0 }, bricks, bombs: [], blasts: [],
+      boss: { x: 480, y: 160, hp: 10, maxHp: 10, dir: 1, cd: 95, baits: [], shots: [] }
+    };
+  }
+  function updateBomberman() {
+    const m = State.mg, p = m.p; m.frame++;
+    const spd = 2.5;
+    if (State.keys.left) p.x = Math.max(24, p.x - spd); if (State.keys.right) p.x = Math.min(W - 48, p.x + spd);
+    if (State.keys.up) p.y = Math.max(40, p.y - spd); if (State.keys.down) p.y = Math.min(H - 44, p.y + spd);
+    if (p.cd > 0) p.cd--;
+
+    if (m.phase === 1) {
+      m.timer -= 1 / 60;
+      if (State.edge.a && p.cd === 0) { m.bombs.push({ x: p.x + 15, y: p.y + 20, t: 105 }); p.cd = 40; Sound.jump(); }
+      for (let i = m.bombs.length - 1; i >= 0; i--) {
+        m.bombs[i].t--;
+        if (m.bombs[i].t <= 0) {
+          const bm = m.bombs[i]; Sound.explosion(); m.blasts.push({ x: bm.x, y: bm.y, t: 18 });
+          for (let j = m.bricks.length - 1; j >= 0; j--) {
+            if (Math.hypot(m.bricks[j].x - bm.x, m.bricks[j].y - bm.y) < 72) {
+              if (m.bricks[j].relic) collectRelic(m.bricks[j].x + 20, m.bricks[j].y + 20);
+              else collectTypedCoin(m.bricks[j].val, m.bricks[j].x + 20, m.bricks[j].y + 20);
+              m.bricks.splice(j, 1);
+            }
+          }
+          m.bombs.splice(i, 1);
+        }
+      }
+      for (let i = m.blasts.length - 1; i >= 0; i--) { m.blasts[i].t--; if (m.blasts[i].t <= 0) m.blasts.splice(i, 1); }
+      if (m.timer <= 0 || m.bricks.length === 0) {
+        if (State.reserva >= 60) gainBonusCoins(15, 320, 120, 'RESERVA SALVOU +15!');
+        else loseCoins(60, 320, 120, 'IMPREVISTO -60!');
+        m.phase = 2;
+      }
+    } else {
+      if (!m.bossReadyDone) {
+        m.bossReadyDone = true; State.readyTimer = 140;
+        State.readyMsg = 'CHEFE MECA-TIGRINHO! IGNORE BAÚS VIP E ATIRE (A/B)! (+350🪙)'; return;
+      }
+      const bo = m.boss; bo.y += bo.dir * 1.1; if (bo.y < 50 || bo.y > 260) bo.dir *= -1;
+      bo.cd--;
+      if (bo.cd <= 0) { bo.cd = 96; if (Math.random() < 0.55) bo.baits.push({ x: bo.x, y: bo.y + 30, vx: -1.7 }); else bo.shots.push({ x: bo.x, y: bo.y + 30, vx: -2.2 }); }
+      if ((State.edge.a || State.edge.b) && p.cd === 0) { p.cd = 24; Sound.kick(); bo.shots.push({ x: p.x + 28, y: p.y + 18, vx: 6.4, fromP: true }); }
+      for (let i = bo.baits.length - 1; i >= 0; i--) {
+        const bt = bo.baits[i]; bt.x += bt.vx;
+        if (Math.hypot(bt.x - p.x, bt.y - p.y) < 26) { loseCoins(40, p.x, p.y, 'BAÚ FALSO -40!'); bo.baits.splice(i, 1); continue; }
+        if (bt.x < 10) { gainBonusCoins(15, 100, bt.y, '+15 RESISTIU!'); bo.baits.splice(i, 1); }
+      }
+      for (let i = bo.shots.length - 1; i >= 0; i--) {
+        const s = bo.shots[i]; s.x += s.vx;
+        if (s.fromP && overlap(s.x - 8, s.y - 8, 16, 16, bo.x, bo.y, 64, 64)) {
+          bo.hp--; Sound.bossHit(); bo.shots.splice(i, 1);
+          if (bo.hp <= 0) {
+            Sound.cheer();
+            gainBonusCoins(350, 320, 140, '+350🪙 CHEFE!');
+            triggerCelebrationBanner('+350 MOEDAS!', 'MECA-TIGRINHO DERROTADO!', 110);
+            State.paused = true;
+            setTimeout(() => finishCurrentStage(), 1400);
+            return;
+          }
+        } else if (!s.fromP && Math.hypot(s.x - p.x, s.y - p.y) < 22) { takeDamage(p.x, p.y, 'TIGRINHO!'); bo.shots.splice(i, 1); }
+        else if (s.x < 0 || s.x > W) bo.shots.splice(i, 1);
+      }
+    }
+  }
+  function drawBomberman() {
+    const m = State.mg;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+    if (m.phase === 1) {
+      for (const b of m.bricks) {
+        drawRoundRect(ctx, b.x, b.y, 40, 40, 6); ctx.fillStyle = b.relic ? '#0284c7' : '#b45309'; ctx.fill();
+        if (b.relic) drawRelicCanvas(ctx, b.x + 20, b.y + 20, 12, State.char.id, m.frame);
+        else { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('⛓', b.x + 14, b.y + 25); }
+      }
+      for (const bm of m.bombs) { ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(bm.x, bm.y, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bm.x + 6, bm.y - 10, 4, 0, Math.PI * 2); ctx.fill(); }
+      for (const bl of m.blasts) { ctx.fillStyle = 'rgba(250,204,21,0.75)'; ctx.beginPath(); ctx.arc(bl.x, bl.y, 46, 0, Math.PI * 2); ctx.fill(); }
+      drawHudBanner(`BOMBERMAN DAS DÍVIDAS • ⏱ ${Math.ceil(m.timer)}s • A = BOMBA`);
+    } else {
+      const bo = m.boss;
+      drawRoundRect(ctx, bo.x, bo.y, 64, 64, 12); ctx.fillStyle = '#ea580c'; ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(bo.x + 20, bo.y + 26, 7, 0, Math.PI * 2); ctx.arc(bo.x + 44, bo.y + 26, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(bo.x, bo.y - 14, 64 * (bo.hp / bo.maxHp), 8);
+      for (const bt of bo.baits) { drawRoundRect(ctx, bt.x - 16, bt.y - 11, 32, 22, 5); ctx.fillStyle = '#facc15'; ctx.fill(); ctx.fillStyle = '#78350f'; ctx.font = 'bold 9px sans-serif'; ctx.fillText('VIP', bt.x - 8, bt.y + 3); }
+      for (const s of bo.shots) { ctx.fillStyle = s.fromP ? '#38bdf8' : '#ef4444'; ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, Math.PI * 2); ctx.fill(); }
+      drawHudBanner(`CHEFE SEMIFINAL: MECA-TIGRINHO • HP ${bo.hp}/${bo.maxHp}`);
+    }
+    drawCharSprite(ctx, State.char, m.p.x, m.p.y, 30, 40, 1, m.frame);
+  }
+
+  // --- STAGE 8: TOMB RAIDER 2D + GIGANTE DO PARCELADO DE NATAL (+600 VICTORY BONUS) ---
+  function initStage8_TombRaider() {
+    const coins = [];
+    for (let i = 0; i < 10; i++) {
+      const val = rollCoinVal(); registerAvailableCoin(val);
+      coins.push({ x: 140 + (i % 5) * 90, y: i < 5 ? 110 : 250, val, got: false });
+    }
+    State.mg = {
+      type: 'tomb', phase: 1, frame: 0, riddleDone: false, bossReadyDone: false, coins,
+      p: { x: 60, y: 180, cd: 0, turbo: getInvested() >= 500 },
+      switches: [{ x: 260, y: 80, on: false }, { x: 260, y: 280, on: false }],
+      boss: { x: 500, y: 150, hp: 14, maxHp: 14, dir: 1, cd: 90, shots: [] }
+    };
+  }
+  function updateTombRaider() {
+    const m = State.mg, p = m.p; m.frame++;
+    const spd = 2.5;
+    if (State.keys.left) p.x = Math.max(24, p.x - spd); if (State.keys.right) p.x = Math.min(W - 48, p.x + spd);
+    if (State.keys.up) p.y = Math.max(40, p.y - spd); if (State.keys.down) p.y = Math.min(H - 44, p.y + spd);
+    if (p.cd > 0) p.cd--;
+
+    if (m.phase === 1) {
+      for (const c of m.coins) if (!c.got && Math.hypot(c.x - (p.x + 15), c.y - (p.y + 20)) < 26) { c.got = true; collectTypedCoin(c.val, c.x, c.y); }
+      for (const sw of m.switches) if (!sw.on && Math.hypot(p.x - sw.x, p.y - sw.y) < 30) { sw.on = true; Sound.coin(); addPopup(sw.x, sw.y, 'ATIVADO!', '#4ade80'); }
+      if (m.switches.every(s => s.on) && !m.riddleDone) {
+        m.riddleDone = true; State.paused = true;
+        drawMentorAvatar(document.getElementById('riddle-mentor-cv'), 'marcos');
+        document.getElementById('screen-riddle').classList.add('visible');
+      }
+    } else {
+      if (!m.bossReadyDone) {
+        m.bossReadyDone = true; State.readyTimer = 140;
+        State.readyMsg = 'CHEFE FINAL: GIGANTE DO NATAL! DESVIE E ATIRE (A/B)! (+600🪙)'; return;
+      }
+      const bo = m.boss; bo.y += bo.dir * 1.1; if (bo.y < 45 || bo.y > 240) bo.dir *= -1;
+      bo.cd--; if (bo.cd <= 0) { bo.cd = 92; bo.shots.push({ x: bo.x, y: bo.y + 36, vx: -2.2 }); }
+      if ((State.edge.a || State.edge.b) && p.cd === 0) { p.cd = 22; Sound.kick(); bo.shots.push({ x: p.x + 28, y: p.y + 18, vx: 6.5, dmg: p.turbo ? 2 : 1, fromP: true }); }
+      for (let i = bo.shots.length - 1; i >= 0; i--) {
+        const s = bo.shots[i]; s.x += s.vx;
+        if (s.fromP && overlap(s.x - 8, s.y - 8, 16, 16, bo.x, bo.y, 76, 76)) {
+          bo.hp -= s.dmg; Sound.bossHit(); bo.shots.splice(i, 1);
+          if (bo.hp <= 0) {
+            Sound.cheer();
+            gainBonusCoins(600, 320, 140, '+600🪙 CHEFE FINAL!');
+            triggerCelebrationBanner('+600 MOEDAS!', 'CHEFE FINAL DERROTADO!', 110);
+            State.paused = true;
+            setTimeout(() => finishCurrentStage(), 1400);
+            return;
+          }
+        } else if (!s.fromP && Math.hypot(s.x - p.x, s.y - p.y) < 24) {
+          if (p.turbo) addPopup(p.x, p.y, '🛡️ ESCUDO JUROS!', '#38bdf8'); else takeDamage(p.x, p.y, '12x JUROS!');
+          bo.shots.splice(i, 1);
+        } else if (s.x < 0 || s.x > W) bo.shots.splice(i, 1);
+      }
+    }
+  }
+  function drawTombRaider() {
+    const m = State.mg;
+    if (m.phase === 1) {
+      ctx.fillStyle = '#292524'; ctx.fillRect(0, 0, W, H);
+      for (const c of m.coins) if (!c.got) drawCoinTyped(ctx, c.x, c.y, c.val, m.frame);
+      for (const sw of m.switches) { drawRoundRect(ctx, sw.x - 16, sw.y - 16, 32, 32, 8); ctx.fillStyle = sw.on ? '#22c55e' : '#eab308'; ctx.fill(); }
+      drawHudBanner('TEMPLO DO PATRIMÔNIO • PEGUE MOEDAS E PISE NOS 2 INTERRUPTORES');
+    } else {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+      const bo = m.boss;
+      drawRoundRect(ctx, bo.x, bo.y, 76, 76, 12); ctx.fillStyle = '#dc2626'; ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(bo.x + 33, bo.y, 10, 76); ctx.fillRect(bo.x, bo.y + 33, 76, 10);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(bo.x, bo.y - 14, 76 * (bo.hp / bo.maxHp), 8);
+      for (const s of bo.shots) { ctx.fillStyle = s.fromP ? '#facc15' : '#ef4444'; ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, Math.PI * 2); ctx.fill(); }
+      if (m.p.turbo) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m.p.x + 15, m.p.y + 20, 26, 0, Math.PI * 2); ctx.stroke(); }
+      drawHudBanner(`CHEFE FINAL: GIGANTE DO PARCELADO • HP ${bo.hp}/${bo.maxHp}`);
+    }
+    drawCharSprite(ctx, State.char, m.p.x, m.p.y, 30, 40, 1, m.frame);
+  }
+
+  // --- STAGE 9: SECRET FAMILY CELEBRATION ---
+  function initStage9_Secret() { State.mg = { type: 'secret', timer: 28, px: 320, items: [], frame: 0 }; }
+  function updateSecret() {
+    const m = State.mg; m.frame++; m.timer -= 1 / 60;
+    if (m.timer <= 0) { finishCurrentStage(); return; }
+    if (State.keys.left) m.px = Math.max(24, m.px - 3.3); if (State.keys.right) m.px = Math.min(W - 48, m.px + 3.3);
+    if (m.frame % 32 === 0) {
+      const val = rollCoinVal(); registerAvailableCoin(val);
+      m.items.push({ x: 40 + Math.random() * 560, y: -15, val });
+    }
+    for (let i = m.items.length - 1; i >= 0; i--) {
+      const it = m.items[i]; it.y += 1.7;
+      if (Math.abs(it.x - (m.px + 16)) < 30 && Math.abs(it.y - 300) < 30) {
+        collectTypedCoin(it.val, m.px, 280); m.items.splice(i, 1); continue;
+      }
+      if (it.y > H + 20) m.items.splice(i, 1);
+    }
+  }
+  function drawSecret() {
+    const m = State.mg;
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0f172a'); bg.addColorStop(1, '#581c87');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    for (const it of m.items) drawCoinTyped(ctx, it.x, it.y, it.val, m.frame);
+    drawCharSprite(ctx, State.char, m.px, 286, 36, 48, 1, m.frame);
+    drawHudBanner(`🎉 FASE SECRETA DA FAMÍLIA • ⏱ ${Math.ceil(m.timer)}s`);
+  }
+
+  /* =========================================================================
+     6. MAIN LOOP WITH FIXED TIMESTEP, COUNTDOWN, CELEBRATION & PAUSE OVERLAY
+  ========================================================================= */
+  const FIXED_STEP = 1 / 60;
+  let lastTime = 0, accum = 0;
+
+  function updateActiveScene() {
+    const t = State.mg.type;
+    if (t === 'platformer') updateStage1();
+    else if (t === 'soccer') updateSoccer();
+    else if (t === 'dance') updateDance();
+    else if (t === 'fighting') updateFighting();
+    else if (t === 'racing') updateRacing();
+    else if (t === 'br') updateBattleRoyale();
+    else if (t === 'runner') updateRunner();
+    else if (t === 'bomber') updateBomberman();
+    else if (t === 'tomb') updateTombRaider();
+    else if (t === 'secret') updateSecret();
+  }
+
+  function drawActiveScene() {
+    const t = State.mg.type;
+    if (t === 'platformer') drawStage1();
+    else if (t === 'soccer') drawSoccer();
+    else if (t === 'dance') drawDance();
+    else if (t === 'fighting') drawFighting();
+    else if (t === 'racing') drawRacing();
+    else if (t === 'br') drawBattleRoyale();
+    else if (t === 'runner') drawRunner();
+    else if (t === 'bomber') drawBomberman();
+    else if (t === 'tomb') drawTombRaider();
+    else if (t === 'secret') drawSecret();
+  }
+
+  function drawReadyCountdown() {
+    const sec = Math.ceil((State.readyTimer - 24) / 36);
+    const label = State.readyTimer > 24 ? String(Math.min(3, Math.max(1, sec))) : 'VAI!';
+    ctx.save();
+    ctx.fillStyle = 'rgba(5, 8, 22, 0.62)'; ctx.fillRect(0, 0, W, H);
+    drawRoundRect(ctx, W / 2 - 255, H / 2 - 66, 510, 132, 16);
+    ctx.fillStyle = 'rgba(15, 23, 52, 0.96)'; ctx.fill();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = '800 13px "Orbitron", sans-serif'; ctx.fillStyle = '#bae6fd';
+    ctx.fillText('PREPARE-SE!', W / 2, H / 2 - 34);
+    ctx.font = '700 11px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#f8fafc';
+    ctx.fillText(State.readyMsg, W / 2, H / 2 - 10);
+    ctx.font = '900 38px "Orbitron", sans-serif'; ctx.fillStyle = State.readyTimer > 24 ? '#fde047' : '#4ade80';
+    ctx.fillText(label, W / 2, H / 2 + 40);
+    ctx.restore();
+  }
+
+  function drawCelebrationBanner() {
+    ctx.save();
+    drawRoundRect(ctx, W / 2 - 250, H / 2 - 52, 500, 104, 16);
+    ctx.fillStyle = 'rgba(15, 23, 52, 0.94)'; ctx.fill();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = '900 20px "Orbitron", sans-serif'; ctx.fillStyle = '#fde047';
+    ctx.fillText(State.celebrateTitle, W / 2, H / 2 - 6);
+    ctx.font = '800 13px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#4ade80';
+    ctx.fillText(State.celebrateSub, W / 2, H / 2 + 24);
+    ctx.restore();
+  }
+
+  function drawPauseOverlay() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(5, 8, 22, 0.68)'; ctx.fillRect(0, 0, W, H);
+    drawRoundRect(ctx, W / 2 - 170, H / 2 - 46, 340, 92, 14);
+    ctx.fillStyle = 'rgba(15, 23, 52, 0.96)'; ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = '900 22px "Orbitron", sans-serif'; ctx.fillStyle = '#fde047';
+    ctx.fillText('⏸️ PAUSADO', W / 2, H / 2 - 4);
+    ctx.font = '600 11px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('Toque em ⏸️ ou aperte P para continuar', W / 2, H / 2 + 24);
+    ctx.restore();
+  }
+
+  function mainLoop(now) {
+    if (!lastTime) lastTime = now;
+    const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (State.running && State.mg) {
+      if (!State.paused && !State.manualPause) {
+        const pace = State.readyTimer > 0 ? 1 : State.speedMult;
+        accum += dt * pace;
+        while (accum >= FIXED_STEP) {
+          accum -= FIXED_STEP;
+          if (!State.running || State.paused || State.manualPause) break;
+          if (State.celebrateTimer > 0) State.celebrateTimer--;
+          if (State.readyTimer > 0) {
+            State.readyTimer--;
+            if (State.readyTimer === 96 || State.readyTimer === 60) Sound.tone(440, 0.08, 'triangle', 0.06);
+            if (State.readyTimer === 24) Sound.tone(880, 0.14, 'triangle', 0.08);
+            for (const k in State.edge) State.edge[k] = false;
+          } else {
+            State.timerAccum += FIXED_STEP;
+            if (State.timerAccum >= 1) { State.timerAccum -= 1; State.elapsedSec++; updateHUD(); }
+            updateActiveScene();
+            for (let i = State.particles.length - 1; i >= 0; i--) {
+              const pt = State.particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+              if (pt.life <= 0) State.particles.splice(i, 1);
+            }
+            for (let i = State.popups.length - 1; i >= 0; i--) {
+              State.popups[i].y -= 0.75; State.popups[i].life--;
+              if (State.popups[i].life <= 0) State.popups.splice(i, 1);
+            }
+            for (const k in State.edge) State.edge[k] = false;
+          }
+        }
+      } else { accum = 0; }
+
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      drawActiveScene();
+      for (const pt of State.particles) { ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.font = '800 11px "Orbitron", sans-serif';
+      for (const pp of State.popups) {
+        ctx.fillStyle = '#020617'; ctx.fillText(pp.text, pp.x + 1.5, pp.y + 1.5);
+        ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+      }
+      if (State.readyTimer > 0) drawReadyCountdown();
+      if (State.celebrateTimer > 0) drawCelebrationBanner();
+      if (State.manualPause) drawPauseOverlay();
+    } else { accum = 0; }
+    requestAnimationFrame(mainLoop);
+  }
+
+  /* =========================================================================
+     7. STAGE FLOW, MOTIVATIONAL EFFICIENCY VAULT & MODO SUPREMO BALANCE
+  ========================================================================= */
+  function showStageIntro(idx) {
+    State.stageIdx = idx; State.paused = true;
+    const meta = STAGE_META[idx];
+    document.getElementById('intro-title').textContent = `FASE ${meta.num}: ${meta.name}`;
+    document.getElementById('intro-genre').textContent = meta.genre;
+    drawMentorAvatar(document.getElementById('intro-mentor-cv'), meta.mentor);
+    document.getElementById('intro-mentor-name').textContent = MENTORS[meta.mentor].name;
+    document.getElementById('intro-mentor-quote').textContent = `"${meta.quote}"`;
+    document.getElementById('intro-controls').textContent = idx === 1 ? (State.char.type === 'soccer' ? meta.ctrlSoccer : meta.ctrlBallet) : meta.ctrl;
+    document.getElementById('screen-intro').classList.add('visible');
+  }
+
+  document.getElementById('btn-intro-go').addEventListener('click', () => {
+    Sound.unlock();
+    document.getElementById('screen-intro').classList.remove('visible');
+    initStageGameplay(State.stageIdx);
+  });
+
+  document.querySelectorAll('#screen-riddle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('screen-riddle').classList.remove('visible');
+      if (btn.dataset.ans === 'right') { gainBonusCoins(40, 320, 140, '+40 ENIGMA!'); collectRelic(320, 110); }
+      else showToast('💡 Investir faz os juros compostos trabalharem por você!', 2400);
+      State.mg.phase = 2; State.paused = false;
+    });
+  });
+
+  let vaultInvestedThisStage = 0;
+
+  function finishCurrentStage() {
+    State.paused = true; Sound.cheer();
+    if (State.stageIdx === 8) {
+      State.supremoUnlocked = true; saveProgress(); showCampaignFinal(true); return;
+    }
+    openVault();
+  }
+
+  function getMotivationalMsg(pct) {
+    if (pct >= 80) return '🌟 ESPETACULAR! Você dominou a fase e turbinou seu patrimônio!';
+    if (pct >= 60) return '🔥 MUITO BEM! Excelente aproveitamento para acelerar os juros compostos!';
+    if (pct >= 40) return '👍 BOM CAMINHO! Cada moeda capturada hoje trabalha por você amanhã!';
+    return '💪 ÓTIMO COMEÇO! Na próxima fase, mire nas moedas brilhantes de 30!';
+  }
+
+  function openVault() {
+    vaultInvestedThisStage = 0;
+    const rep = [];
+    const inf = Math.round(State.pocket * 0.15);
+    if (inf > 0) { State.pocket -= inf; rep.push({ l: 'Inflação no Bolso (-15%)', v: `-${inf}🪙`, c: 'neg' }); }
+    const rfG = Math.round(State.rendaFixa * 0.40);
+    if (rfG > 0) { State.rendaFixa += rfG; State.totalInterest += rfG; rep.push({ l: 'Renda Fixa (+40%)', v: `+${rfG}🪙`, c: 'pos' }); }
+    const resG = Math.round(State.reserva * 0.20);
+    if (resG > 0) { State.reserva += resG; State.totalInterest += resG; rep.push({ l: 'Reserva (+20%)', v: `+${resG}🪙`, c: 'pos' }); }
+    if (State.imoveisCount > 0) {
+      const rent = State.imoveisCount * 40, app = Math.round(State.imoveisValue * 0.20);
+      State.pocket += rent; State.imoveisValue += app; State.totalInterest += (rent + app);
+      rep.push({ l: `Aluguel Tio Túlio (${State.imoveisCount}x)`, v: `+${rent}🪙`, c: 'pos' });
+    }
+    if (State.acoes > 0) {
+      const r = Math.random(), rate = r < 0.2 ? -0.2 : (r < 0.5 ? 0.5 : (r < 0.85 ? 0.8 : 1.2));
+      const acG = Math.round(State.acoes * rate);
+      State.acoes = Math.max(0, State.acoes + acG); State.totalInterest += acG;
+      rep.push({ l: `Ações (${Math.round(rate * 100)}%)`, v: `${acG >= 0 ? '+' : ''}${acG}🪙`, c: acG >= 0 ? 'pos' : 'neg' });
+    }
+    if (State.debtTurns > 0) {
+      State.debtTurns--; State.pocket = Math.max(0, State.pocket - 15);
+      rep.push({ l: 'Parcela Bloco Parcelado', v: '-15🪙', c: 'neg' });
+    }
+
+    State.history.push({ stage: State.stageIdx + 1, saved: State.totalCollected, interest: Math.max(0, State.totalInterest) });
+    saveProgress();
+
+    // Efficiency & Coin 10/30 Report
+    const avail = Math.max(State.stageCapturedValue, State.stageAvailValue);
+    const effPct = avail > 0 ? Math.min(100, Math.round((State.stageCapturedValue / avail) * 100)) : 100;
+    const cumPct = getCumEffPct();
+    const curWealth = getWealth();
+    const wealthGrowthPct = State.prevStageWealth > 0 ? Math.round(((curWealth - State.prevStageWealth) / State.prevStageWealth) * 100) : 100;
+
+    document.getElementById('vault-eff-card').innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:800;">
+        <span class="neu">🪙 Moedas de 10: ${State.stageCoins10} (${State.stageCoins10 * 10} pts)</span>
+        <span class="pos">💎 Moedas de 30: ${State.stageCoins30} (${State.stageCoins30 * 30} pts)</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-top:4px;">
+        <span>Total disponível na fase: <b>${avail} pts</b></span>
+        <span>Capturado: <b class="pos">${State.stageCapturedValue} pts</b></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:6px;">
+        <span>🎯 Aproveitamento na Fase: <b class="pos">${effPct}%</b></span>
+        <span class="cyan">Jornada Geral: <b>${cumPct}%</b></span>
+      </div>
+      <div class="eff-bar-track"><div class="eff-bar-fill" id="eff-bar-fill"></div></div>
+      <div class="eff-msg">${getMotivationalMsg(effPct)}</div>
+    `;
+    setTimeout(() => { const f = document.getElementById('eff-bar-fill'); if (f) f.style.width = effPct + '%'; }, 60);
+
+    const meta = STAGE_META[State.stageIdx];
+    document.getElementById('vault-cheer').textContent = State.char.cheer;
+    drawMentorAvatar(document.getElementById('vault-mentor-cv'), meta.mentor);
+    document.getElementById('vault-mentor-name').textContent = MENTORS[meta.mentor].name;
+    document.getElementById('vault-mentor-quote').textContent = `"${meta.quote}"`;
+
+    document.getElementById('vault-report').innerHTML =
+      rep.map(x => `<div class="rep-row"><span>${x.l}</span><b class="${x.c}">${x.v}</b></div>`).join('') +
+      `<div class="rep-row" style="border-top:2px solid #334155;padding-top:4px;"><span>PATRIMÔNIO TOTAL (${wealthGrowthPct >= 0 ? '+' : ''}${wealthGrowthPct}%)</span><b class="neu">${curWealth}🪙</b></div>`;
+
+    drawStackedChart();
+    renderVaultInvestments();
+    renderVaultShop();
+    document.getElementById('screen-vault').classList.add('visible');
+    updateHUD();
+  }
+
+  function drawStackedChart() {
+    const cv = document.getElementById('vaultChart'), c = cv.getContext('2d');
+    c.fillStyle = '#070b17'; c.fillRect(0, 0, cv.width, cv.height);
+    const maxV = Math.max(150, ...State.history.map(h => h.saved + h.interest));
+    const bw = 44, gap = 22;
+    State.history.forEach((h, i) => {
+      const x = 24 + i * (bw + gap);
+      const hS = (h.saved / maxV) * 68, hI = (h.interest / maxV) * 68;
+      c.fillStyle = '#38bdf8'; c.fillRect(x, 76 - hS, bw, hS);
+      c.fillStyle = '#facc15'; c.fillRect(x, 76 - hS - hI, bw, hI);
+      c.fillStyle = '#94a3b8'; c.font = 'bold 10px sans-serif'; c.fillText(`F${h.stage}`, x + 15, 91);
+    });
+  }
+
+  function renderVaultInvestments() {
+    const goal = Math.ceil(State.stageCollected * 0.30);
+    document.getElementById('vault-pocket').textContent = `${State.pocket}🪙`;
+    document.getElementById('vault-goal').textContent = `${vaultInvestedThisStage}/${goal}🪙`;
+    document.getElementById('vault-pass').textContent = generatePassword();
+    const warn = document.getElementById('vault-warn'); warn.style.display = 'none';
+
+    const grid = document.getElementById('vault-invest-grid'); grid.innerHTML = '';
+    const stNum = State.stageIdx + 1;
+    const opts = [
+      { k: 'rendaFixa', title: '📈 Renda Fixa (Tio Marcos)', rate: '+40%', unlocked: stNum >= 1, bal: State.rendaFixa, desc: 'Bola de neve previsível! Saque antecipado: multa -25%.' },
+      { k: 'reserva', title: '🛡️ Reserva (Tia Vanessa)', rate: '+20%', unlocked: stNum >= 3, bal: State.reserva, desc: 'Zero multa. Absorve imprevistos e dá +15🪙 bônus!' },
+      { k: 'imoveis', title: '🏠 Imóvel (Tio Túlio)', rate: '+40/fase', unlocked: stNum >= 4, bal: `${State.imoveisCount} (${State.imoveisValue}🪙)`, desc: 'Custa 150🪙. Gera aluguel automático toda fase!' },
+      { k: 'acoes', title: '📊 Ações (Renda Variável)', rate: '-20% a +120%', unlocked: stNum >= 6, bal: State.acoes, desc: 'Oscila no curto prazo, mas cresce forte no longo prazo!' }
+    ];
+
+    opts.forEach(o => {
+      if (!o.unlocked) return;
+      const d = document.createElement('div'); d.className = 'inv-card';
+      d.innerHTML = `<div class="inv-head"><span>${o.title}</span><span class="pos">${o.rate}</span></div><div class="inv-desc">${o.desc}</div><div class="inv-bal">Saldo: ${o.bal}</div><div class="inv-btns"></div>`;
+      const row = d.querySelector('.inv-btns');
+      if (o.k === 'imoveis') {
+        row.append(mkBtn('+1 Imóvel (150🪙)', 'btn btn-green btn-sm', () => {
+          if (State.pocket < 150) return;
+          State.pocket -= 150; State.imoveisCount++; State.imoveisValue += 150; vaultInvestedThisStage += 150;
+          Sound.coin(); renderVaultInvestments(); updateHUD();
+        }, State.pocket < 150));
+      } else {
+        const dep = (v) => {
+          const a = Math.min(State.pocket, v); if (a <= 0) return;
+          State.pocket -= a; State[o.k] += a; vaultInvestedThisStage += a;
+          Sound.coin(); renderVaultInvestments(); updateHUD();
+        };
+        row.append(
+          mkBtn('+20', 'btn btn-green btn-sm', () => dep(20), State.pocket < 1),
+          mkBtn('+50', 'btn btn-green btn-sm', () => dep(50), State.pocket < 1),
+          mkBtn('Tudo', 'btn btn-gold btn-sm', () => dep(State.pocket), State.pocket < 1),
+          mkBtn(o.k === 'rendaFixa' ? 'Sacar (-25%)' : 'Sacar', 'btn btn-red btn-sm', () => {
+            const a = Math.min(State[o.k], 40); if (a <= 0) return;
+            State[o.k] -= a;
+            if (o.k === 'rendaFixa') { State.pocket += Math.round(a * 0.75); warn.textContent = '⚠️ Multa de -25% por sacar da Renda Fixa antes do fim!'; warn.style.display = 'block'; }
+            else State.pocket += a;
+            renderVaultInvestments(); updateHUD();
+          }, State[o.k] <= 0)
+        );
+      }
+      grid.appendChild(d);
+    });
+  }
+
+  function renderVaultShop() {
+    const row = document.getElementById('vault-shop-row'); row.innerHTML = '';
+    [{ n: '👟 Chuteira Neon (60🪙)', p: 60 }, { n: '👑 Tiara de Cristal (80🪙)', p: 80 }].forEach(it => {
+      row.append(mkBtn(it.n, 'btn btn-gold btn-sm', () => {
+        if (State.pocket < it.p) return;
+        State.pocket -= it.p; Sound.error();
+        const w = document.getElementById('vault-warn');
+        w.textContent = '💡 O item sumiu rápido; investidas, essas moedas renderiam o jogo todo!';
+        w.style.display = 'block'; renderVaultInvestments(); updateHUD();
+      }, State.pocket < it.p));
+    });
+  }
+
+  document.getElementById('btn-vault-next').addEventListener('click', () => {
+    const goal = Math.ceil(State.stageCollected * 0.30);
+    if (vaultInvestedThisStage >= goal && goal > 0) {
+      State.streak++;
+      if (State.streak >= 2) { State.pocket += 20; showToast('🌟 Selo de Constância (Tia Lane): +20🪙!', 2400); }
+    } else State.streak = 0;
+    document.getElementById('screen-vault').classList.remove('visible');
+    if (State.stageIdx === 7) {
+      if (getRelicCount() >= 3) showStageIntro(8);
+      else { State.supremoUnlocked = true; saveProgress(); showCampaignFinal(false); }
+    } else showStageIntro(State.stageIdx + 1);
+  });
+
+  function showCampaignFinal(secretCleared) {
+    const wealth = getWealth();
+    const cumPct = getCumEffPct();
+    const title = wealth >= 2000 ? 'Mestre dos Juros' : (wealth >= 1000 ? 'Investidor Disciplinado' : 'Poupador');
+    saveRecord('camp', {
+      charId: State.char.id, name: State.char.name, wealth, relics: `${getRelicCount()}/8`,
+      eff: `${cumPct}%`, timeStr: formatTime(State.elapsedSec), timeSec: State.elapsedSec,
+      title, date: new Date().toLocaleDateString('pt-BR'), sortVal: wealth
+    });
+    document.getElementById('final-cheer').textContent = '🎄 NATAL EM FAMÍLIA SEM DÍVIDAS! ' + State.char.cheer;
+    document.getElementById('final-title').textContent = secretCleared ? '🌟 MODO SUPREMO DESBLOQUEADO!' : '🏆 JORNADA COMPLETA!';
+    document.getElementById('final-sub').textContent = `${State.char.name} completou em ${formatTime(State.elapsedSec)} — ${title}`;
+    document.getElementById('final-stats').innerHTML = `
+      <div class="rep-row"><span>Patrimônio Final</span><b class="pos">${wealth}🪙</b></div>
+      <div class="rep-row"><span>Juros Criados</span><b class="neu">+${State.totalInterest}🪙</b></div>
+      <div class="rep-row"><span>Aproveitamento Geral de Moedas</span><b class="cyan">${cumPct}%</b></div>
+      <div class="rep-row"><span>Relíquias (${getRelicLabel(State.char.id)})</span><b class="pos" style="display:inline-flex;align-items:center;gap:5px;">${getRelicSvg(State.char.id, 18)} ${getRelicCount()}/8</b></div>
+      <div class="rep-row"><span>Tempo Total</span><b>${formatTime(State.elapsedSec)}</b></div>
+    `;
+    document.getElementById('final-projection').style.display = 'none';
+    const act = document.getElementById('final-actions'); act.innerHTML = '';
+    if (State.supremoUnlocked) act.append(mkBtn('🏆 JOGAR MODO SUPREMO', 'btn btn-purple', () => { document.getElementById('screen-final').classList.remove('visible'); startSupremo(); }));
+    act.append(mkBtn('🏠 MENU PRINCIPAL', 'btn btn-green', () => returnToMenu()));
+    document.getElementById('screen-final').classList.add('visible');
+  }
+
+  // --- MODO SUPREMO + COMPLETE FINANCIAL BALANCE SHEET ---
+  const SUP_SOCCER = [
+    { name: 'Quartas: Campeão Asiático', ai: 1.2, winPrize: 150 },
+    { name: 'Semifinal: Campeão das Américas', ai: 1.5, winPrize: 250 },
+    { name: 'FINAL MUNDIAL: Gigante Europeu', ai: 1.8, winPrize: 500 }
+  ];
+  const SUP_BALLET = [
+    { name: '1. Valsa das Flores (Pirueta Dupla)', min: 7.0, spd: 1.30, sp: 'pirueta', winPrize: 150 },
+    { name: '2. O Lago dos Cisnes (Grand Jeté)', min: 8.0, spd: 1.55, sp: 'jete', winPrize: 250 },
+    { name: '3. Grande Final da Ópera (Fouettés)', min: 9.0, spd: 1.80, sp: 'fouette', winPrize: 500 }
+  ];
+
+  function startSupremo() {
+    Sound.unlock();
+    State.mode = 'supremo';
+    State.supMatchIdx = 0;
+    State.supTotalScore = 0;
+    State.elapsedSec = 0;
+    State.supBaseWealth = Math.max(500, getWealth());
+    State.supInvestedCapital = Math.max(400, getInvested() || State.supBaseWealth);
+    State.supPrizes = 0;
+    State.supRentTotal = 0;
+    State.supInterestTotal = 0;
+    document.getElementById('screen-menu').classList.remove('visible');
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('controls').style.display = 'flex';
+    launchSupremoRound();
+  }
+
+  function applySupremoRoundCompounding() {
+    const rent = State.imoveisCount * 40;
+    const interest = Math.round(State.supInvestedCapital * 0.25);
+    State.supRentTotal += rent;
+    State.supInterestTotal += interest;
+    State.supInvestedCapital += interest;
+  }
+
+  function launchSupremoRound() {
+    State.manualPause = false; State.readyTimer = 135; State.celebrateTimer = 0;
+    if (State.char.type === 'soccer') {
+      const m = SUP_SOCCER[State.supMatchIdx];
+      State.readyMsg = `MUNDIAL DE CLUBES: ${m.name.toUpperCase()}`;
+      initStage2_Soccer(true, m.name.split(': ')[1], m.ai);
+    } else {
+      const p = SUP_BALLET[State.supMatchIdx];
+      State.readyMsg = `GRANDE GALA: ${p.name.toUpperCase()}`;
+      initStage2_Dance(true, p.name, p.spd, p.sp);
+    }
+    State.running = true; State.paused = false; updateHUD();
+  }
+
+  function showSupremoFinancialBalance(modName, scoreText, trophyText, sortVal) {
+    const finalConsolidated = State.supBaseWealth + State.supPrizes + State.supRentTotal + State.supInterestTotal;
+    const growthPct = Math.round(((finalConsolidated - State.supBaseWealth) / Math.max(1, State.supBaseWealth)) * 100);
+    const proj10y = Math.round(finalConsolidated * Math.pow(1.10, 10));
+
+    saveRecord('sup', {
+      name: State.char.name, mod: modName, score: scoreText,
+      wealth: `${finalConsolidated}🪙`, timeStr: formatTime(State.elapsedSec),
+      timeSec: State.elapsedSec, trophy: trophyText,
+      date: new Date().toLocaleDateString('pt-BR'), sortVal
+    });
+
+    document.getElementById('final-cheer').textContent = `${trophyText.toUpperCase()}! ${State.char.cheer}`;
+    document.getElementById('final-title').textContent = '📊 BALANÇO FINANCEIRO DO MODO SUPREMO';
+    document.getElementById('final-sub').textContent = `${State.char.name} brilhou no ${modName} (${scoreText}) enquanto o dinheiro trabalhava sozinho!`;
+    document.getElementById('final-stats').innerHTML = `
+      <div class="rep-row"><span>1. Patrimônio Trazido da Campanha</span><b>${State.supBaseWealth}🪙</b></div>
+      <div class="rep-row"><span>2. Premiações Conquistadas no Modo Supremo</span><b class="pos">+${State.supPrizes}🪙</b></div>
+      <div class="rep-row"><span>3. Renda Passiva dos Imóveis (Tio Túlio)</span><b class="pos">+${State.supRentTotal}🪙</b></div>
+      <div class="rep-row"><span>4. Juros Compostos (+25%/etapa)</span><b class="neu">+${State.supInterestTotal}🪙</b></div>
+      <div class="rep-row" style="border-top:2px solid #334155;padding-top:6px;">
+        <span>5. PATRIMÔNIO FINAL CONSOLIDADO</span>
+        <b class="pos" style="font-size:14px;">${finalConsolidated}🪙 (+${growthPct}%)</b>
+      </div>
+      <div class="rep-row"><span>Tempo Total</span><b>${formatTime(State.elapsedSec)}</b></div>
+    `;
+    const projBox = document.getElementById('final-projection');
+    projBox.style.display = 'block';
+    projBox.innerHTML = `
+      <div style="font-family:'Orbitron',sans-serif;font-size:11px;color:#38bdf8;font-weight:900;margin-bottom:4px;">🚀 PROJEÇÃO MOTIVADORA DO LONGO PRAZO</div>
+      <div style="font-size:12px;color:#f8fafc;line-height:1.45;">
+        Se esses <b>${finalConsolidated}🪙</b> ficarem investidos por mais <b>10 anos</b> a <b>10% ao ano</b>, o seu patrimônio chegará a <b class="neu">${proj10y.toLocaleString('pt-BR')}🪙</b>!
+      </div>
+    `;
+    const act = document.getElementById('final-actions'); act.innerHTML = '';
+    act.append(mkBtn('🏠 MENU PRINCIPAL', 'btn btn-green', () => returnToMenu()));
+    document.getElementById('screen-final').classList.add('visible');
+  }
+
+  function finishSupremoMatch(goals) {
+    State.paused = true; Sound.cheer();
+    State.supTotalScore += goals;
+    State.supPrizes += SUP_SOCCER[State.supMatchIdx].winPrize;
+    applySupremoRoundCompounding();
+    State.supMatchIdx++;
+    if (State.supMatchIdx < 3) {
+      showToast('✅ Vitória! Próxima fase do Mundial!', 2000);
+      launchSupremoRound();
+    } else {
+      showSupremoFinancialBalance('Mundial de Clubes', `${State.supTotalScore} gols`, '🏆 Campeão Mundial', State.supTotalScore);
+    }
+  }
+
+  function finishSupremoBallet(acc, maxCombo) {
+    State.paused = true; Sound.cheer();
+    const perf = SUP_BALLET[State.supMatchIdx];
+    const base = Math.min(10, Math.max(5.5, acc * 9.5 + Math.min(0.8, maxCombo * 0.05)));
+    const s1 = Math.min(10, +(base + (Math.random() * 0.4 - 0.2)).toFixed(1));
+    const s2 = Math.min(10, +(base + (Math.random() * 0.4 - 0.2)).toFixed(1));
+    const s3 = Math.min(10, +(base + (Math.random() * 0.4 - 0.2)).toFixed(1));
+    const avg = +((s1 + s2 + s3) / 3).toFixed(1);
+    const passed = avg >= perf.min;
+
+    document.getElementById('judges-perf-name').textContent = perf.name;
+    document.getElementById('judges-cards').innerHTML = [s1, s2, s3].map((s, i) =>
+      `<div style="background:#0b122b;border:2px solid #facc15;border-radius:10px;padding:10px 14px;">
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">Jurada ${i + 1}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:#fde047;">${s.toFixed(1)}</div>
+      </div>`
+    ).join('');
+    document.getElementById('judges-summary').innerHTML = `
+      <div class="rep-row"><span>Média das Juradas</span><b class="${passed ? 'pos' : 'neg'}">${avg.toFixed(1)} (Mín: ${perf.min.toFixed(1)})</b></div>
+      <div class="rep-row"><span>Resultado</span><b class="${passed ? 'pos' : 'neg'}">${passed ? 'APROVADA! ' + State.char.cheer : 'Tente novamente!'}</b></div>
+    `;
+    document.getElementById('btn-judges-next').onclick = () => {
+      document.getElementById('screen-judges').classList.remove('visible');
+      if (!passed) { launchSupremoRound(); return; }
+      State.supTotalScore += avg;
+      State.supPrizes += perf.winPrize;
+      applySupremoRoundCompounding();
+      State.supMatchIdx++;
+      if (State.supMatchIdx < 3) launchSupremoRound();
+      else {
+        const finalAvg = +(State.supTotalScore / 3).toFixed(1);
+        showSupremoFinancialBalance('Grande Gala Balé', `Média ${finalAvg}`, '👑 Primeira Bailarina Étoile', finalAvg * 10);
+      }
+    };
+    document.getElementById('screen-judges').classList.add('visible');
+  }
+
+  /* =========================================================================
+     8. UI HELPERS & CONTROLS (DRAG D-PAD + KEYBOARD)
+  ========================================================================= */
+  function mkBtn(txt, cls, fn, dis = false) {
+    const b = document.createElement('button'); b.className = cls; b.textContent = txt; b.disabled = dis;
+    b.addEventListener('click', fn); return b;
+  }
+
+  let toastT = null;
+  function showToast(msg, ms = 2200) {
+    const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-stage').textContent = State.mode === 'supremo' ? `SUP ${State.supMatchIdx + 1}/3` : `F${State.stageIdx + 1}`;
+    document.getElementById('hud-hp').textContent = '❤️'.repeat(Math.max(0, State.hp));
+    document.getElementById('hud-timer').textContent = `⏱ ${formatTime(State.elapsedSec)}`;
+    document.getElementById('hud-pocket').textContent = `🪙 ${State.pocket}`;
+    document.getElementById('hud-invested').textContent = `🏦 ${getInvested()}`;
+    const relEl = document.getElementById('hud-relic');
+    if (relEl) relEl.innerHTML = `${getRelicSvg(State.char.id, 15)}<span>${getRelicCount()}/8</span>`;
+  }
+
+  function renderMenu() {
+    loadSupremoFlag();
+    const grid = document.getElementById('menu-char-grid'); grid.innerHTML = '';
+    CHARACTERS.forEach(ch => {
+      const c = document.createElement('div');
+      c.className = 'char-card' + (State.char.id === ch.id ? ' selected' : '');
+      c.innerHTML = `<canvas class="char-preview" width="128" height="128"></canvas><div class="char-name">${ch.name}</div><div class="char-meta">${ch.age} • ${ch.team}</div><div class="char-cheer">"${ch.cheer}"</div><div class="char-relic">${getRelicSvg(ch.id, 15)}<span>${getRelicLabel(ch.id)}</span></div>`;
+      drawCharSprite(c.querySelector('canvas').getContext('2d'), ch, 28, 14, 72, 100, 1, 0);
+      c.addEventListener('click', () => { Sound.unlock(); State.char = ch; Sound.coin(); renderMenu(); });
+      grid.appendChild(c);
+    });
+    document.getElementById('btn-continue').style.display = safeGet('luf_of_save') ? 'inline-flex' : 'none';
+    const supBtn = document.getElementById('btn-supremo');
+    supBtn.disabled = !State.supremoUnlocked;
+    supBtn.textContent = State.supremoUnlocked ? '🏆 MODO SUPREMO' : '🏆 MODO SUPREMO 🔒';
+  }
+
+  function returnToMenu() {
+    State.running = false; State.paused = true; State.mode = 'menu';
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('visible'));
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('controls').style.display = 'none';
+    renderMenu();
+    document.getElementById('screen-menu').classList.add('visible');
+  }
+
+  function startCampaign(fromStage = 0) {
+    Sound.unlock(); Sound.clear();
+    State.mode = 'campaign';
+    if (fromStage === 0) {
+      State.elapsedSec = 0; State.pocket = 0; State.totalCollected = 0; State.totalInterest = 0;
+      State.reserva = 0; State.rendaFixa = 0; State.imoveisCount = 0; State.imoveisValue = 0;
+      State.acoes = 0; State.debtTurns = 0; State.everHadDebt = false; State.streak = 0;
+      State.relicMask = 0; State.history = []; State.totalAvailValue = 0; State.totalCapturedValue = 0;
+    }
+    document.getElementById('screen-menu').classList.remove('visible');
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('controls').style.display = 'flex';
+    showStageIntro(fromStage);
+  }
+
+  document.getElementById('btn-play').addEventListener('click', () => startCampaign(0));
+  document.getElementById('btn-supremo').addEventListener('click', startSupremo);
+  document.getElementById('btn-hud-menu').addEventListener('click', returnToMenu);
+
+  document.getElementById('btn-continue').addEventListener('click', () => {
+    try {
+      const s = JSON.parse(safeGet('luf_of_save', 'null'));
+      if (!s) return;
+      State.char = CHARACTERS.find(c => c.id === s.charId) || CHARACTERS[0];
+      Object.assign(State, {
+        elapsedSec: s.elapsedSec || 0, pocket: s.pocket || 0, totalCollected: s.totalCollected || 0,
+        totalInterest: s.totalInterest || 0, reserva: s.reserva || 0, rendaFixa: s.rendaFixa || 0,
+        imoveisCount: s.imoveisCount || 0, imoveisValue: s.imoveisValue || 0, acoes: s.acoes || 0,
+        debtTurns: s.debtTurns || 0, everHadDebt: !!s.everHadDebt, streak: s.streak || 0,
+        relicMask: s.relicMask || 0, totalAvailValue: s.totalAvailValue || 0,
+        totalCapturedValue: s.totalCapturedValue || 0, history: s.history || []
+      });
+      startCampaign(Math.min(8, (s.stageIdx || 0) + 1));
+    } catch (e) {}
+  });
+
+  // PASSWORD MODAL
+  document.getElementById('btn-password').addEventListener('click', () => {
+    document.getElementById('pass-error').style.display = 'none';
+    document.getElementById('input-pass').value = '';
+    document.getElementById('screen-password').classList.add('visible');
+  });
+  document.getElementById('btn-pass-close').addEventListener('click', () => document.getElementById('screen-password').classList.remove('visible'));
+  document.getElementById('btn-pass-load').addEventListener('click', () => {
+    const res = decodePassword(document.getElementById('input-pass').value);
+    const err = document.getElementById('pass-error');
+    if (!res) { Sound.error(); err.textContent = 'Código inválido! Nos investimentos não existe trapaça.'; err.style.display = 'block'; return; }
+    State.char = res.char; State.rendaFixa = res.invested; State.imoveisCount = res.imoveis;
+    State.imoveisValue = res.imoveis * 150; State.relicMask = res.relicMask;
+    if (res.supremo) { State.supremoUnlocked = true; saveProgress(); }
+    document.getElementById('screen-password').classList.remove('visible');
+    startCampaign(res.stageIdx);
+  });
+
+  // GLOSSARY MODAL
+  let glossCat = 'base', glossEssentialOnly = false;
+  function renderGlossary() {
+    const q = document.getElementById('gloss-search').value.trim().toLowerCase();
+    const list = GLOSSARY.filter(g => {
+      if (glossEssentialOnly && g.lvl > 1) return false;
+      if (q) return g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q);
+      return g.cat === glossCat;
+    });
+    document.getElementById('gloss-list').innerHTML = list.map(g =>
+      `<div class="gloss-item"><div class="gloss-title"><span>${g.term}</span><span class="gloss-lvl">${g.lvl === 1 ? '★ Básico' : '★★ Avançado'}</span></div><div class="gloss-def">${g.def}</div><div class="gloss-ex">${g.ex}</div></div>`
+    ).join('') || '<div style="font-size:12px;color:#64748b;text-align:center;padding:14px;">Nenhum termo encontrado.</div>';
+  }
+  function openGlossary() { State.paused = true; renderGlossary(); document.getElementById('screen-glossary').classList.add('visible'); }
+  document.getElementById('btn-glossary').addEventListener('click', openGlossary);
+  document.getElementById('btn-hud-gloss').addEventListener('click', openGlossary);
+  document.getElementById('btn-vault-gloss').addEventListener('click', openGlossary);
+  document.getElementById('btn-gloss-close').addEventListener('click', () => {
+    document.getElementById('screen-glossary').classList.remove('visible');
+    if (State.running && !document.getElementById('screen-vault').classList.contains('visible')) State.paused = false;
+  });
+  document.querySelectorAll('#gloss-tabs .tab-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#gloss-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); glossCat = b.dataset.cat; renderGlossary();
+    });
+  });
+  document.getElementById('gloss-search').addEventListener('input', renderGlossary);
+  document.getElementById('btn-gloss-filter').addEventListener('click', e => {
+    glossEssentialOnly = !glossEssentialOnly;
+    e.target.textContent = glossEssentialOnly ? 'Essenciais (10+)' : 'Todos (15+)';
+    renderGlossary();
+  });
+
+  // HALL OF FAME
+  function renderRecords(tab) {
+    document.getElementById('rec-tab-camp').classList.toggle('active', tab === 'camp');
+    document.getElementById('rec-tab-sup').classList.toggle('active', tab === 'sup');
+    let arr = [];
+    try { arr = JSON.parse(safeGet(tab === 'camp' ? 'luf_of_rec_camp' : 'luf_of_rec_sup', '[]')); } catch (e) { arr = []; }
+    document.getElementById('rec-thead').innerHTML = tab === 'camp'
+      ? '<tr><th>#</th><th>Primo(a)</th><th>Patrimônio</th><th>Aprov.</th><th>Relíquias</th><th>Tempo</th></tr>'
+      : '<tr><th>#</th><th>Primo(a)</th><th>Modalidade</th><th>Pontuação</th><th>Patrimônio</th><th>Troféu</th></tr>';
+    document.getElementById('rec-tbody').innerHTML = arr.length
+      ? arr.map((r, i) => tab === 'camp'
+        ? `<tr><td>${i+1}º</td><td>${r.name}</td><td class="pos">${r.wealth}🪙</td><td class="cyan">${r.eff || '-'}</td><td style="white-space:nowrap;">${getRelicSvg(r.charId || 'enzo', 15)} ${r.relics}</td><td>${r.timeStr}</td></tr>`
+        : `<tr><td>${i+1}º</td><td>${r.name}</td><td>${r.mod}</td><td class="pos">${r.score}</td><td class="neu">${r.wealth || '-'}</td><td>${r.trophy}</td></tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:#64748b;">Nenhum recorde salvo ainda!</td></tr>';
+  }
+  document.getElementById('btn-records').addEventListener('click', () => { renderRecords('camp'); document.getElementById('screen-records').classList.add('visible'); });
+  document.getElementById('rec-tab-camp').addEventListener('click', () => renderRecords('camp'));
+  document.getElementById('rec-tab-sup').addEventListener('click', () => renderRecords('sup'));
+  document.getElementById('btn-rec-close').addEventListener('click', () => document.getElementById('screen-records').classList.remove('visible'));
+
+  // SPEED, PAUSE & SOUND
+  function cycleSpeed() {
+    const i = SPEED_PRESETS.findIndex(p => p.id === State.speedMode);
+    const next = SPEED_PRESETS[(i + 1) % SPEED_PRESETS.length];
+    State.speedMode = next.id; State.speedMult = next.mult;
+    document.getElementById('btn-hud-speed').textContent = next.hudLbl;
+    document.getElementById('btn-menu-speed').textContent = next.menuLbl;
+    showToast(`Velocidade: ${next.menuLbl}`, 1600);
+  }
+  function toggleManualPause() {
+    if (!State.running || State.paused) return;
+    State.manualPause = !State.manualPause;
+    document.getElementById('btn-hud-pause').textContent = State.manualPause ? '▶️' : '⏸️';
+  }
+  function toggleSound() {
+    Sound.enabled = !Sound.enabled;
+    document.getElementById('btn-hud-sound').textContent = Sound.enabled ? '🔊' : '🔇';
+    document.getElementById('btn-menu-sound').textContent = Sound.enabled ? '🔊 SOM: ON' : '🔇 SOM: OFF';
+  }
+  document.getElementById('btn-hud-speed').addEventListener('click', cycleSpeed);
+  document.getElementById('btn-menu-speed').addEventListener('click', cycleSpeed);
+  document.getElementById('btn-hud-pause').addEventListener('click', toggleManualPause);
+  document.getElementById('btn-hud-sound').addEventListener('click', toggleSound);
+  document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
+
+  // KEYBOARD + DRAG-ENABLED D-PAD + ACTION BUTTONS
+  function setKey(k, down) {
+    if (down && !State.keys[k]) State.edge[k] = true;
+    State.keys[k] = down;
+    const el = document.getElementById('dpad-' + k);
+    if (el) el.classList.toggle('active', down);
+  }
+  const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'a', Enter: 'a', KeyZ: 'a', KeyX: 'b', ShiftLeft: 'b', ShiftRight: 'b' };
+  window.addEventListener('keydown', e => {
+    if (e.code === 'KeyP' || e.code === 'Escape') { toggleManualPause(); return; }
+    if (keyMap[e.code]) { if (e.code === 'Space') e.preventDefault(); Sound.unlock(); setKey(keyMap[e.code], true); }
+  });
+  window.addEventListener('keyup', e => { if (keyMap[e.code]) setKey(keyMap[e.code], false); });
+
+  const dpad = document.getElementById('dpad-zone');
+  let dpadPtr = null;
+  function updateDpadFromPoint(clientX, clientY) {
+    const r = dpad.getBoundingClientRect();
+    const dx = clientX - (r.left + r.width / 2);
+    const dy = clientY - (r.top + r.height / 2);
+    const dead = 14;
+    setKey('left', dx < -dead);
+    setKey('right', dx > dead);
+    setKey('up', dy < -dead);
+    setKey('down', dy > dead);
+  }
+  function clearDpad() { ['up', 'down', 'left', 'right'].forEach(k => setKey(k, false)); }
+  dpad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); dpadPtr = e.pointerId; dpad.setPointerCapture(e.pointerId); updateDpadFromPoint(e.clientX, e.clientY); });
+  dpad.addEventListener('pointermove', e => { if (e.pointerId === dpadPtr) { e.preventDefault(); updateDpadFromPoint(e.clientX, e.clientY); } });
+  dpad.addEventListener('pointerup', e => { if (e.pointerId === dpadPtr) { dpadPtr = null; clearDpad(); } });
+  dpad.addEventListener('pointercancel', () => { dpadPtr = null; clearDpad(); });
+
+  [['btn-a', 'a'], ['btn-b', 'b']].forEach(([id, k]) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); el.classList.add('active'); setKey(k, true); });
+    const up = e => { e.preventDefault(); el.classList.remove('active'); setKey(k, false); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', up);
+  });
+
+  window.onload = () => {
+    renderMenu();
+    requestAnimationFrame(mainLoop);
+  };
+})();
+</script>
+</body>
+</html>
