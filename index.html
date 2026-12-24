@@ -103,8 +103,6 @@ input.inp{width:100%;padding:9px 11px;border-radius:10px;background:#091026;bord
 input.inp:focus{border-color:var(--cyan);}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin:4px 0;}
 .pw-box{font-family:monospace;font-size:18px;font-weight:900;letter-spacing:2px;color:var(--gold);background:#070d1f;border:1px dashed var(--gold);border-radius:10px;padding:8px;text-align:center;margin:6px 0;}
-
-/* RIDDLE OVERLAY */
 .riddle-opt{width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-top:7px;}
 .riddle-opt:active{background:var(--cyan);color:#041122;}
 
@@ -186,7 +184,7 @@ input.inp:focus{border-color:var(--cyan);}
     </div>
   </div>
 
-  <!-- VAULT / BETWEEN STAGES SCREEN -->
+  <!-- VAULT SCREEN -->
   <div id="scr-vault" class="screen"></div>
 
   <!-- FINAL / SUPREME BALANCE SCREEN -->
@@ -251,8 +249,7 @@ input.inp:focus{border-color:var(--cyan);}
 /* ==================== SAFE STORAGE ==================== */
 const Store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
-  del(k){try{localStorage.removeItem(k);}catch(e){}}
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 };
 
 /* ==================== AUDIO ENGINE ==================== */
@@ -278,6 +275,7 @@ const SFX={
   },
   coin10(){this.tone(880,.07,'triangle',.07,0);this.tone(1320,.1,'triangle',.07,.06);},
   coin30(){this.tone(988,.07,'sine',.08,0);this.tone(1318,.08,'sine',.08,.06);this.tone(1760,.14,'triangle',.09,.12);},
+  stomp(){this.tone(420,.06,'square',.07,0);this.tone(740,.09,'triangle',.08,.05);this.tone(1180,.14,'sine',.08,.1);},
   jump(){this.tone(320,.08,'square',.04,0);this.tone(540,.1,'square',.04,.06);},
   kick(){this.tone(180,.08,'sawtooth',.07,0);this.tone(420,.08,'triangle',.06,.04);},
   hit(){this.tone(140,.12,'sawtooth',.08,0);this.tone(95,.16,'square',.07,.07);},
@@ -312,11 +310,11 @@ const CHARS=[
 ];
 
 const DIFFS=[
-  {id:'exp',idx:0,name:'Explorador',tag:'10+ anos',lives:5,spd:0.88,rfRate:0.35,emergBase:60,bossHpMul:1.6,bossAtkMul:1.25,supGoal:1800,danceMin:60,
-   desc:'5 vidas • Ritmo equilibrado • Renda Fixa +35% • Meta Supremo: 1.800🪙'},
-  {id:'inv',idx:1,name:'Investidor',tag:'15+ anos',lives:3,spd:1.08,rfRate:0.28,emergBase:120,bossHpMul:2.3,bossAtkMul:1.55,supGoal:2500,danceMin:70,
+  {id:'exp',idx:0,name:'Explorador',tag:'Fácil • 10+',lives:5,spd:0.86,rfRate:0.35,emergBase:60,bossHpMul:1.4,bossAtkMul:1.1,supGoal:1800,danceMin:55,
+   desc:'5 vidas • Ritmo acessível • Renda Fixa +35% • Meta Supremo: 1.800🪙'},
+  {id:'inv',idx:1,name:'Investidor',tag:'Médio • 15+',lives:3,spd:1.05,rfRate:0.28,emergBase:120,bossHpMul:2.2,bossAtkMul:1.5,supGoal:2500,danceMin:68,
    desc:'3 vidas • IA & Chefes fortes • Renda Fixa +28% • Meta Supremo: 2.500🪙'},
-  {id:'mst',idx:2,name:'Mestre',tag:'Hardcore',lives:2,spd:1.25,rfRate:0.22,emergBase:180,bossHpMul:3.1,bossAtkMul:1.9,supGoal:3500,danceMin:78,
+  {id:'mst',idx:2,name:'Mestre',tag:'Hardcore',lives:2,spd:1.22,rfRate:0.22,emergBase:180,bossHpMul:3.1,bossAtkMul:1.9,supGoal:3500,danceMin:78,
    desc:'2 vidas • Chefes em fúria extrema • Renda Fixa +22% • Meta Supremo: 3.500🪙'}
 ];
 
@@ -330,14 +328,14 @@ const MENTORS={
 const STAGES=[
   {id:1,title:'Vila da Mesada',genre:'Plataforma Retrô',mentor:'marcos',
    tip:'Dinheiro parado no bolso encolhe. No cofre, ele se multiplica sozinho!',
-   instr:'Colete moedas (10 e 30), desvie do Fantasma da Inflação e chegue ao Cofre antes de 60s!'},
+   instr:'Suba nas plataformas, pegue moedas e PULE SOBRE os fantasmas (+70🪙 cada)!'},
   {id:2,title:'Arena & Palco',genre:'Futebol / Dança',mentor:'lane',
    tip:'Constância vence valor alto: manter o hábito todo mês constrói fortunas!',
-   instrS:'Marque gols! Cuidado: cada gol sofrido tira 1 VIDA. Use B para Chute Especial!',
+   instrS:'Futebol 1x1 SEM GOLEIROS! Marque gols (A chuta, B especial). Gol sofrido = -1 VIDA!',
    instrB:'Acerte as setas e notas duplas no ritmo! Atinga a meta mínima de precisão!'},
   {id:3,title:'Duelo do Patrimônio',genre:'Luta 2 Rounds',mentor:'vanessa',
    tip:'Quem investiu cedo entra na batalha com energia especial reforçada!',
-   instr:'Vença 2 rounds! O rival bloqueia golpes repetidos: alterne A, esquiva e Especial B!'},
+   instr:'Vença 2 rounds! O rival bloqueia golpes repetidos: alterne A, defesa (▼) e Especial B!'},
   {id:4,title:'Pista do Longo Prazo',genre:'Corrida 64-Bit',mentor:'tulio',
    tip:'Atalhos arriscados derrapam. Ritmo constante nos juros vence na volta final!',
    instr:'Desvie de cones e atalhos falsos, pegue moedas e acelere com B (Turbo)!'},
@@ -376,7 +374,6 @@ const RIDDLES=[
 ];
 
 const GLOSSARY=[
-  // Base (9)
   {c:'Base',l:1,t:'Juros',d:'É o "aluguel" do dinheiro. Quando você investe, recebe juros; quando faz dívida, paga juros.',ex:'No jogo: faz seu cofre crescer entre cada fase.'},
   {c:'Base',l:1,t:'Juros Compostos',d:'São "juros sobre juros": o rendimento de hoje se soma ao total e passa a render também.',ex:'No jogo: barra dourada que supera o valor que você tirou do bolso.'},
   {c:'Base',l:1,t:'Inflação',d:'Aumento geral dos preços com o tempo, fazendo dinheiro parado perder poder de compra.',ex:'No jogo: o Fantasma da Inflação corrói o saldo deixado no bolso.'},
@@ -386,7 +383,6 @@ const GLOSSARY=[
   {c:'Base',l:1,t:'Renda Passiva',d:'Dinheiro que entra na sua conta sem depender de trabalho naquele momento (juros, aluguéis).',ex:'Cada imóvel do Tio Túlio gera +50 moedas automáticas por fase.'},
   {c:'Base',l:1,t:'Orçamento Pessoal',d:'Plano simples para decidir o destino do dinheiro antes de gastar: futuro, necessário e lazer.',ex:'Base da constância premiada pela Tia Lane.'},
   {c:'Base',l:2,t:'Diversificação',d:'Não colocar todos os ovos na mesma cesta: dividir entre Reserva, Renda Fixa, Imóveis e Ações.',ex:'Protege você quando ocorre Crise na Bolsa ou Vacância.'},
-  // Investimentos (9)
   {c:'Investimentos',l:1,t:'Renda Fixa',d:'Investimentos com regra de rendimento conhecida desde o início. Mais seguros e previsíveis.',ex:'Exemplos reais: CDB, Tesouro Direto, LCI e LCA.'},
   {c:'Investimentos',l:1,t:'CDB',d:'Certificado de Depósito Bancário: empréstimo que você faz a um banco em troca de juros.',ex:'Muito usado para reserva e médio prazo; conta com proteção do FGC.'},
   {c:'Investimentos',l:1,t:'Tesouro Direto',d:'Empréstimo ao governo federal, considerado o investimento mais seguro do Brasil.',ex:'Tesouro Selic (reserva) e Tesouro IPCA+ (longo prazo acima da inflação).'},
@@ -396,14 +392,12 @@ const GLOSSARY=[
   {c:'Investimentos',l:2,t:'FIIs (Fundos Imobiliários)',d:'Permitem investir em shoppings, galpões e prédios com pouco dinheiro, recebendo rendimentos mensais.',ex:'Versão do mercado financeiro dos imóveis do Tio Túlio.'},
   {c:'Investimentos',l:2,t:'LCI e LCA',d:'Títulos de Renda Fixa ligados a imóveis (LCI) e agronegócio (LCA), isentos de Imposto de Renda.',ex:'Rendem sem desconto de IR para pessoa física.'},
   {c:'Investimentos',l:2,t:'Volatilidade',d:'Tamanho do "sobe e desce" no preço de um investimento em pouco tempo.',ex:'Assusta quem olha todo dia, mas é normal na Renda Variável.'},
-  // Indicadores (6)
   {c:'Indicadores',l:1,t:'Taxa Selic',d:'Taxa básica de juros do Brasil definida pelo Banco Central. Baliza a Renda Fixa e empréstimos.',ex:'Quando sobe, a Renda Fixa paga mais.'},
   {c:'Indicadores',l:2,t:'CDI',d:'Taxa usada em empréstimos entre bancos que anda quase colada na Selic.',ex:'Serve de régua para CDBs (ex.: "100% do CDI").'},
   {c:'Indicadores',l:2,t:'IPCA',d:'Índice oficial da inflação no Brasil; mede quanto subiu o custo de vida das famílias.',ex:'Investir acima do IPCA significa enriquecer de verdade.'},
   {c:'Indicadores',l:2,t:'Juro Nominal vs. Real',d:'Nominal é a taxa anunciada; Real é o ganho verdadeiro após descontar a inflação.',ex:'Ganhar 10% com inflação de 4% gera ~5,8% de juro real.'},
   {c:'Indicadores',l:2,t:'FGC',d:'Fundo Garantidor de Créditos: protege CDB, LCI e LCA até R$ 250 mil por banco caso ele quebre.',ex:'Teto global de R$ 1 milhão renovado a cada 4 anos.'},
   {c:'Indicadores',l:2,t:'IR Tabela Regressiva',d:'Na Renda Fixa tributável, o imposto cai com o tempo: 22,5% até 180d, 20%, 17,5% e 15% acima de 720d.',ex:'O próprio imposto premia quem investe para o longo prazo.'},
-  // Armadilhas (6)
   {c:'Armadilhas',l:1,t:'Custo de Oportunidade',d:'Tudo o que você deixa de ganhar no futuro ao gastar seu dinheiro com algo supérfluo hoje.',ex:'100 moedas gastas à toa deixam de virar centenas em juros.'},
   {c:'Armadilhas',l:1,t:'Juros de Dívida',d:'Juros compostos jogando CONTRA você em parcelamentos com juros ou atrasos.',ex:'No jogo: o Bloco Parcelado dá +30 hoje e cobra -45 depois.'},
   {c:'Armadilhas',l:1,t:'Dinheiro Fácil / Apostas',d:'Jogos de azar (Tigrinho) e promessas de lucro rápido onde a matemática sempre favorece a banca.',ex:'No jogo: o chefe Meca-Tigrinho tenta seduzir com baús falsos.'},
@@ -412,7 +406,7 @@ const GLOSSARY=[
   {c:'Armadilhas',l:2,t:'Rotativo do Cartão',d:'Uma das dívidas mais caras do país; ocorre ao não pagar a fatura inteira do cartão de crédito.',ex:'Multiplica a dívida em bola de neve contra você.'}
 ];
 
-/* ==================== RELIC RENDERERS (CORINTHIANS / PALMEIRAS / BALÉ) ==================== */
+/* ==================== RELIC RENDERERS ==================== */
 function getRelicSvg(charId,size=16){
   if(charId==='enzo'){
     return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" style="vertical-align:middle">
@@ -489,7 +483,7 @@ function drawRelicCanvas(c,x,y,r,charId,t){
   c.restore();
 }
 
-/* ==================== PASSWORD SYSTEM (BASE36 + 2-CHAR CHECKSUM) ==================== */
+/* ==================== PASSWORD SYSTEM (BASE36 + CHECKSUM) ==================== */
 function b36(n,len){return Math.max(0,Math.floor(n)).toString(36).toUpperCase().padStart(len,'0').slice(-len);}
 function calcChk(s){
   let h1=7,h2=13;
@@ -499,18 +493,11 @@ function calcChk(s){
 function makePassword(){
   const ch=CHARS.find(c=>c.id===G.charId)||CHARS[0];
   const dIdx=DIFFS.findIndex(d=>d.id===G.diffId);
-  const meta=(dIdx*10+Math.min(9,G.stage)); // 0..29 -> 1 base36 char
+  const meta=dIdx*10+Math.min(9,G.stage);
   const w=Math.min(46655,Math.round(totalWealth()));
-  const p=Math.min(35,G.props);
-  const rel=Math.min(35,Math.floor(G.relics/8)); // store low/high compactly
-  // Format: [CharCode][MetaB36]-[Wealth3B36][Props1B36]-[Chk2] -> wait let's encode relics cleanly in 1 char (0-35 -> bits 0..4 + count)
-  const relCount=countRelics();
-  const payload=ch.code+b36(meta,1)+b36(w,3)+b36(p,1)+b36(relCount,1); // 7 chars? Let's make 6+2=8 chars:
-  // 8 chars exact: [Char:1][Meta(diff*9+stage):1][Wealth:3][Props*4+min(3,relics>=3?3:relics):1] + [Chk:2]
-  const prPack=Math.min(35,Math.min(8,G.props)*4+Math.min(3,relCount));
+  const prPack=Math.min(35,Math.min(8,G.props)*4+Math.min(3,countRelics()));
   const core=ch.code+b36(meta,1)+b36(w,3)+b36(prPack,1);
-  const chk=calcChk(core);
-  return `${core.slice(0,2)}-${core.slice(2,6)}-${chk}`;
+  return `${core.slice(0,2)}-${core.slice(2,6)}-${calcChk(core)}`;
 }
 function parsePassword(raw){
   const clean=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -519,11 +506,9 @@ function parsePassword(raw){
   if(calcChk(core)!==chk) return {ok:false,msg:'Código inválido! Nos investimentos não existe trapaça.'};
   const ch=CHARS.find(c=>c.code===core[0]);
   if(!ch) return {ok:false,msg:'Personagem inválido no código.'};
-  const meta=parseInt(core[1],36);
-  const dIdx=Math.floor(meta/10),stage=meta%10;
+  const meta=parseInt(core[1],36),dIdx=Math.floor(meta/10),stage=meta%10;
   if(dIdx<0||dIdx>2||stage<1||stage>9) return {ok:false,msg:'Fase ou dificuldade inválida.'};
-  const w=parseInt(core.slice(2,5),36);
-  const prPack=parseInt(core[5],36);
+  const w=parseInt(core.slice(2,5),36),prPack=parseInt(core[5],36);
   const props=Math.floor(prPack/4),relCnt=prPack%4;
   let mask=0;for(let i=0;i<relCnt;i++) mask|=(1<<i);
   return {ok:true,charId:ch.id,diffId:DIFFS[dIdx].id,stage,wealth:w,props,relics:mask};
@@ -534,10 +519,10 @@ const W=960,H=540;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 
 let G={
-  charId:'enzo',diffId:'inv',stage:1,lives:3,maxLives:3,
+  charId:'enzo',diffId:'exp',stage:1,lives:5,maxLives:5,
   pocket:0,reserve:0,fixed:0,stocks:0,props:0,debtTurns:0,streak:0,
   totalPut:0,relics:0,
-  stageC10:0,stageC30:0,stageAvail:0,stageCap:0,
+  stageC10:0,stageC30:0,stageAvail:0,stageCap:0,stageGhostKills:0,
   totAvail:0,totCap:0,
   elapsed:0,paused:false,running:false,
   supreme:false,supStep:0,supScore:0,supStartWealth:0,supPrizes:0,supRent:0,supInt:0,
@@ -547,9 +532,8 @@ let G={
 };
 
 function getChar(){return CHARS.find(c=>c.id===G.charId)||CHARS[0];}
-function getDiff(){return DIFFS.find(d=>d.id===G.diffId)||DIFFS[1];}
+function getDiff(){return DIFFS.find(d=>d.id===G.diffId)||DIFFS[0];}
 function totalWealth(){return Math.round(G.reserve+G.fixed+G.stocks+G.props*250);}
-function liquidInvested(){return Math.round(G.reserve+G.fixed+G.stocks);}
 function countRelics(){let n=0,m=G.relics;while(m){n+=m&1;m>>=1;}return n;}
 function fmtTime(sec){const s=Math.floor(sec),m=Math.floor(s/60);return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
 
@@ -576,15 +560,8 @@ function addHall(mode,entry){
   Store.set(k,arr.slice(0,20));
 }
 
-function unlockSupreme(charId){
-  const u=Store.get('luf_sup_unlocked',{});
-  u[charId]=true;
-  Store.set('luf_sup_unlocked',u);
-}
-function isSupremeUnlocked(charId){
-  const u=Store.get('luf_sup_unlocked',{});
-  return !!u[charId];
-}
+function unlockSupreme(charId){const u=Store.get('luf_sup_unlocked',{});u[charId]=true;Store.set('luf_sup_unlocked',u);}
+function isSupremeUnlocked(charId){const u=Store.get('luf_sup_unlocked',{});return !!u[charId];}
 
 /* ==================== INPUT HANDLING ==================== */
 const K={up:false,down:false,left:false,right:false,a:false,b:false};
@@ -603,7 +580,6 @@ window.addEventListener('keyup',e=>{
   if(map[e.code]) setKey(map[e.code],false);
 });
 
-// Touch D-Pad (supports dragging thumb across directions)
 const dpad=document.getElementById('dpad');
 let dpPtr=null;
 function updateDpadFromPoint(x,y){
@@ -639,7 +615,7 @@ function bindAB(id,key){
 bindAB('btn-a','a');bindAB('btn-b','b');
 
 /* ==================== VISUAL HELPERS & FX ==================== */
-function addPop(x,y,txt,col='#facc15'){G.popups.push({x,y,txt,col,life:55});}
+function addPop(x,y,txt,col='#facc15'){G.popups.push({x,y,txt,col,life:58});}
 function addParts(x,y,col,n=10,spd=4){
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2,v=1+Math.random()*spd;
@@ -649,8 +625,7 @@ function addParts(x,y,col,n=10,spd=4){
 function showBanner(txt,col='#facc15',frames=95){G.bannerTxt=txt;G.bannerCol=col;G.bannerTimer=frames;}
 
 function drawCoin(x,y,val,t){
-  const is30=val>=30;
-  const r=is30?16:12;
+  const is30=val>=30,r=is30?16:12;
   const spin=0.75+0.25*Math.abs(Math.cos(t*0.1+x*0.03));
   ctx.save();ctx.translate(x,y+Math.sin(t*0.12+x)*2.5);ctx.scale(spin,1);
   if(is30){
@@ -671,35 +646,27 @@ function drawCoin(x,y,val,t){
 function drawChar(x,y,ch,facing=1,scale=1,anim=0,flash=false){
   ctx.save();ctx.translate(x,y);ctx.scale(facing*scale,scale);
   if(flash&&Math.floor(G.tick/3)%2===0) ctx.globalAlpha=0.4;
-  // Shadow
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,22,14,5,0,0,Math.PI*2);ctx.fill();
   const leg=Math.sin(anim*0.35)*5;
-  // Legs
   ctx.fillStyle=ch.skin;ctx.fillRect(-7,10,5,11+leg*.4);ctx.fillRect(2,10,5,11-leg*.4);
-  // Shoes
   ctx.fillStyle=ch.type==='soccer'?'#111827':'#fbcfe8';
   ctx.fillRect(-8,19+leg*.4,7,4);ctx.fillRect(1,19-leg*.4,7,4);
-  // Body
   if(ch.type==='soccer'){
     ctx.fillStyle=ch.c1;ctx.fillRect(-10,-6,20,17);
     ctx.fillStyle=ch.c2;ctx.fillRect(-5,-6,3,17);ctx.fillRect(2,-6,3,17);
-    ctx.fillStyle=ch.c2;ctx.fillRect(-10,7,20,6); // shorts
-    ctx.fillStyle=ch.acc;ctx.fillRect(3,-3,4,4); // crest
+    ctx.fillStyle=ch.c2;ctx.fillRect(-10,7,20,6);
+    ctx.fillStyle=ch.acc;ctx.fillRect(3,-3,4,4);
   }else{
     ctx.fillStyle=ch.c1;ctx.fillRect(-8,-6,16,13);
-    // Tutu
     ctx.fillStyle=ch.c2;ctx.beginPath();ctx.moveTo(-15,9);ctx.lineTo(15,9);ctx.lineTo(9,3);ctx.lineTo(-9,3);ctx.closePath();ctx.fill();
     ctx.strokeStyle=ch.acc;ctx.lineWidth=1.5;ctx.stroke();
   }
-  // Head
   ctx.fillStyle=ch.skin;ctx.beginPath();ctx.arc(0,-15,10,0,Math.PI*2);ctx.fill();
-  // Hair
   ctx.fillStyle=ch.hair;ctx.beginPath();ctx.arc(0,-18,10,Math.PI,Math.PI*2);ctx.fill();
   if(ch.type==='ballet'){
-    ctx.beginPath();ctx.arc(-6,-25,5,0,Math.PI*2);ctx.fill(); // bun
-    ctx.fillStyle=ch.acc;ctx.fillRect(-9,-26,6,3); // ribbon
+    ctx.beginPath();ctx.arc(-6,-25,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ch.acc;ctx.fillRect(-9,-26,6,3);
   }
-  // Eyes
   ctx.fillStyle='#0f172a';ctx.fillRect(2,-17,2.6,3.2);ctx.fillRect(-4,-17,2.6,3.2);
   ctx.fillStyle='#fff';ctx.fillRect(2.5,-17,1,1);ctx.fillRect(-3.5,-17,1,1);
   ctx.restore();
@@ -735,7 +702,7 @@ function onLivesDepleted(){
     `);
     return;
   }
-  const lostStage=G.pocket;
+  const lostStage=Math.round(G.pocket);
   G.pocket=0;
   const lostWealth=deductWealth(200);
   updateHud();saveGame();
@@ -767,17 +734,17 @@ function updateHud(){
 /* ==================== STAGE ENGINE STATE ==================== */
 let S={};
 
-function startStage(num){
+window.startStage=function(num){
   const diff=getDiff(),ch=getChar(),st=STAGES[num-1];
   G.stage=num;G.supreme=false;G.lives=diff.lives;G.maxLives=diff.lives;
-  G.pocket=0;G.stageC10=0;G.stageC30=0;G.stageAvail=0;G.stageCap=0;
+  G.pocket=0;G.stageC10=0;G.stageC30=0;G.stageAvail=0;G.stageCap=0;G.stageGhostKills=0;
   G.stageWon=false;G.paused=false;G.running=true;G.popups=[];G.particles=[];
-  G.prepTimer=125;G.prepTitle=`FASE ${num===9?'SECRETA':num} — ${st.title}`;
+  G.prepTimer=120;G.prepTitle=`FASE ${num===9?'SECRETA':num} — ${st.title}`;
   G.prepSub=num===2?(ch.type==='soccer'?st.instrS:st.instrB):st.instr;
   showPlayUI();
   initStageState(num);
   updateHud();
-}
+};
 
 function showPlayUI(){
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
@@ -791,92 +758,118 @@ function showPlayUI(){
 function initStageState(num){
   const d=getDiff(),ch=getChar();
   S={invuln:0,t:0,relicGot:!!(G.relics&(1<<(num-1)))};
+
   if(num===1){
-    // Stage 1: Alex Kidd Platformer with crumbling platforms, wall-phasing ghosts, 60s timer
-    S.px=60;S.py=410;S.vx=0;S.vy=0;S.onG=false;S.jumps=0;S.facing=1;S.timer=60;S.camX=0;S.len=2500;
+    // STAGE 1: Rich multi-tier platforms, 100% reachable coins, stompable Inflation Ghosts (+70 each!)
+    S.px=60;S.py=410;S.vx=0;S.vy=0;S.onG=false;S.jumps=0;S.facing=1;
+    S.timer=d.idx===0?90:75;S.camX=0;S.len=2650;
     S.plats=[
-      {x:0,y:470,w:420,h:70,crumb:false},{x:470,y:430,w:150,h:24,crumb:true,st:0},
-      {x:680,y:370,w:170,h:24,crumb:false},{x:910,y:320,w:140,h:24,crumb:true,st:0},
-      {x:1100,y:410,w:240,h:24,crumb:false},{x:1400,y:350,w:140,h:24,crumb:true,st:0},
-      {x:1600,y:280,w:170,h:24,crumb:false},{x:1830,y:380,w:140,h:24,crumb:true,st:0},
-      {x:2020,y:450,w:480,h:90,crumb:false}
+      // Ground & lower route
+      {x:0,y:470,w:420,h:70,crumb:false},
+      {x:170,y:385,w:150,h:22,crumb:false},
+      {x:360,y:310,w:140,h:22,crumb:false},
+      {x:470,y:445,w:160,h:24,crumb:true,st:0},
+      {x:550,y:255,w:150,h:22,crumb:false},
+      {x:680,y:385,w:170,h:24,crumb:false},
+      {x:810,y:295,w:150,h:22,crumb:false},
+      {x:910,y:435,w:160,h:24,crumb:true,st:0},
+      {x:1010,y:225,w:160,h:22,crumb:false},
+      {x:1110,y:380,w:230,h:24,crumb:false},
+      {x:1260,y:295,w:150,h:22,crumb:false},
+      {x:1400,y:435,w:160,h:24,crumb:true,st:0},
+      {x:1450,y:230,w:155,h:22,crumb:false},
+      {x:1600,y:345,w:175,h:24,crumb:false},
+      {x:1660,y:245,w:150,h:22,crumb:false},
+      {x:1830,y:410,w:155,h:24,crumb:true,st:0},
+      {x:1890,y:315,w:155,h:22,crumb:false},
+      {x:2030,y:235,w:155,h:22,crumb:false},
+      {x:2090,y:450,w:560,h:90,crumb:false}
     ];
+    // Place coins directly above platforms (38-72px above) so 100% are reachable!
     S.coins=[];
-    for(let i=0;i<22;i++){
-      const v=randCoinVal(),cx=220+i*98,cy=210+((i*73)%180);
-      S.coins.push({x:cx,y:cy,v,got:false});G.stageAvail+=v;
-    }
-    S.debtBlocks=[{x:760,y:290,hit:false},{x:1660,y:200,hit:false}];
-    S.ghosts=[{x:580,y:240,spd:1.5*d.spd},{x:1260,y:200,spd:1.7*d.spd},{x:1920,y:250,spd:1.9*d.spd}];
-    S.relic={x:1680,y:230,got:S.relicGot};
-    S.goalX=2390;
+    const coinSpots=[
+      [215,342],[275,342],[405,268],[460,268],[545,402],
+      [605,212],[655,212],[745,342],[865,252],[985,392],
+      [1065,182],[1125,182],[1195,338],[1325,252],[1475,392],
+      [1515,188],[1675,302],[1730,202],[1905,368],[1960,272],
+      [2105,192],[2260,405]
+    ];
+    coinSpots.forEach(([cx,cy])=>{
+      const v=randCoinVal();
+      S.coins.push({x:cx,y:cy,v,got:false});
+      G.stageAvail+=v;
+    });
+    S.debtBlocks=[{x:770,y:335,hit:false},{x:1650,y:295,hit:false}];
+    // 5 Stompable Inflation Ghosts (+70 each!)
+    const gSpd=(1.15+d.idx*0.28)*d.spd;
+    S.ghosts=[
+      {x:560,y:395,baseY:395,spd:gSpd,dead:false},
+      {x:960,y:375,baseY:375,spd:gSpd,dead:false},
+      {x:1320,y:335,baseY:335,spd:gSpd,dead:false},
+      {x:1740,y:305,baseY:305,spd:gSpd,dead:false},
+      {x:2200,y:405,baseY:405,spd:gSpd,dead:false}
+    ];
+    S.relic={x:1735,y:198,got:S.relicGot};
+    S.goalX=2520;
   }else if(num===2&&ch.type==='soccer'){
     initSoccerMatch(false,0);
   }else if(num===2&&ch.type==='ballet'){
     initDanceStage(false,0);
   }else if(num===3){
-    // Stage 3: 2-Round Fighting Game (AI blocks spam & counter-attacks)
     S.round=1;S.pWins=0;S.eWins=0;
-    S.p={x:240,y:390,hp:100,maxHp:100,sp:Math.min(100,30+Math.floor(totalWealth()/20)),atk:0,blk:0,cd:0,spam:0,facing:1};
-    const eHp=Math.round(130*d.bossHpMul*0.65);
-    S.e={x:720,y:390,hp:eHp,maxHp:eHp,atk:0,blk:0,cd:35,aiT:25,facing:-1};
+    S.p={x:240,y:390,hp:100,maxHp:100,sp:Math.min(100,35+Math.floor(totalWealth()/18)),atk:0,blk:0,cd:0,spam:0,facing:1};
+    const eHp=Math.round(125*d.bossHpMul*0.65);
+    S.e={x:720,y:390,hp:eHp,maxHp:eHp,atk:0,blk:0,cd:35,aiT:30,facing:-1};
     S.proj=[];S.coins=[];
     for(let i=0;i<8;i++){const v=randCoinVal();S.coins.push({x:180+i*85,y:380,v,got:false});G.stageAvail+=v;}
     S.specWin=false;
   }else if(num===4){
-    // Stage 4: Mario Kart 64 Racing
-    S.px=0;S.spd=0;S.dist=0;S.goal=3200;S.turbo=100;S.timer=62;
+    S.px=0;S.spd=0;S.dist=0;S.goal=3200;S.turbo=100;S.timer=65;
     S.obs=[];S.coins=[];S.portals=[{z:1700,x:0.55,got:S.relicGot}];
-    for(let z=260;z<3050;z+=125){
+    for(let z=260;z<3050;z+=130){
       const lane=(Math.floor(Math.random()*3)-1)*0.65;
       const isShort=Math.random()<0.25;
       S.obs.push({z,x:lane,type:isShort?'short':'cone',hit:false});
       const cv=randCoinVal();
-      const clane=(((Math.floor(z/125)+1)%3)-1)*0.6;
-      S.coins.push({z:z+55,x:clane,v:cv,got:false});G.stageAvail+=cv;
+      const clane=(((Math.floor(z/130)+1)%3)-1)*0.6;
+      S.coins.push({z:z+60,x:clane,v:cv,got:false});G.stageAvail+=cv;
     }
   }else if(num===5){
-    // Stage 5: Battle Royale Ilha das Skins (35% faster storm, chasing fake SKIN crates)
-    S.px=W/2;S.py=H/2;S.stormR=470;S.timer=45;S.crates=[];S.coins=[];
+    S.px=W/2;S.py=H/2;S.stormR=470;S.timer=44;S.crates=[];S.coins=[];
     for(let i=0;i<20;i++){
       const v=randCoinVal();
       S.coins.push({x:120+Math.random()*(W-240),y:80+Math.random()*(H-160),v,got:false});
       G.stageAvail+=v;
     }
     S.relic={x:W/2+190,y:H/2-130,got:S.relicGot};
-    S.spawnT=35;
+    S.spawnT=40;
   }else if(num===6){
-    // Stage 6: Endless Runner Fuga das Assinaturas (Vampires take -1 life & drain coins)
-    S.lane=1;S.y=430;S.timer=46;S.vampires=0;S.drainT=0;S.items=[];S.spawnT=32;
+    S.lane=1;S.y=430;S.timer=45;S.vampires=0;S.drainT=0;S.items=[];S.spawnT=35;
     S.relic={lane:2,y:-60,spawned:false,got:S.relicGot};
   }else if(num===7){
-    // Stage 7: Dense Bomberman + Meca-Tigrinho Boss
     S.bossPhase=false;
     S.cols=15;S.rows=9;S.ts=52;S.ox=(W-S.cols*S.ts)/2;S.oy=(H-S.rows*S.ts)/2+8;
     S.grid=[];
     for(let r=0;r<S.rows;r++){
       const row=[];
       for(let c=0;c<S.cols;c++){
-        if(r===0||r===S.rows-1||c===0||c===S.cols-1||(r%2===0&&c%2===0)) row.push(1); // solid
-        else if((r<=2&&c<=2)) row.push(0); // player start safe
-        else row.push(Math.random()<0.68?2:0); // LOTS of breakable crates!
+        if(r===0||r===S.rows-1||c===0||c===S.cols-1||(r%2===0&&c%2===0)) row.push(1);
+        else if(r<=2&&c<=2) row.push(0);
+        else row.push(Math.random()<0.68?2:0);
       }
       S.grid.push(row);
     }
-    // Place key & relic hidden under boxes
     S.keyCell={c:13,r:7};S.grid[7][13]=2;
     S.relCell={c:13,r:1};S.grid[1][13]=2;
     S.px=S.ox+1.5*S.ts;S.py=S.oy+1.5*S.ts;
-    S.bombs=[];S.fires=[];S.coins=[];S.keyFound=false;
-    // Populate coins under boxes
+    S.bombs=[];S.fires=[];S.coins=[];
     let bc=0;
     for(let r=1;r<S.rows-1;r++)for(let c=1;c<S.cols-1;c++){
       if(S.grid[r][c]===2&&bc<18&&Math.random()<0.35){
         const v=randCoinVal();S.coins.push({c,r,v,rev:false,got:false});G.stageAvail+=v;bc++;
       }
     }
-    // Chasing Ghosts!
-    const gSpd=(1.35+d.idx*0.25)*d.spd;
+    const gSpd=(1.2+d.idx*0.28)*d.spd;
     S.ghosts=[
       {x:S.ox+13.5*S.ts,y:S.oy+1.5*S.ts,spd:gSpd},
       {x:S.ox+13.5*S.ts,y:S.oy+7.5*S.ts,spd:gSpd*0.95},
@@ -884,24 +877,20 @@ function initStageState(num){
     ];
     if(d.idx>=1) S.ghosts.push({x:S.ox+1.5*S.ts,y:S.oy+7.5*S.ts,spd:gSpd*0.9});
   }else if(num===8){
-    // Stage 8: Hard Tomb Raider 2D Temple + 3 Timed Riddles + Gigante do Natal Boss
     S.bossPhase=false;
     S.px=80;S.py=270;S.facing=1;
-    S.walls=[
-      {x:220,y:60,w:26,h:280},{x:430,y:200,w:26,h:280},{x:650,y:60,w:26,h:290}
-    ];
+    S.walls=[{x:220,y:60,w:26,h:280},{x:430,y:200,w:26,h:280},{x:650,y:60,w:26,h:290}];
     S.spikes=[
       {x:145,y:170,w:52,h:52,ph:0},{x:290,y:340,w:56,h:56,ph:30},
       {x:500,y:130,w:56,h:56,ph:15},{x:530,y:360,w:56,h:56,ph:45},
       {x:730,y:240,w:56,h:56,ph:20}
     ];
-    S.darts=[];S.dartT=35;
+    S.darts=[];S.dartT=40;
     S.guards=[
-      {x:330,y:150,vx:0,vy:2.6*d.spd,min:80,max:450},
-      {x:560,y:420,vx:0,vy:-2.9*d.spd,min:80,max:450},
-      {x:790,y:120,vx:0,vy:3.1*d.spd,min:80,max:460}
+      {x:330,y:150,vy:2.4*d.spd,min:80,max:450},
+      {x:560,y:420,vy:-2.7*d.spd,min:80,max:450},
+      {x:790,y:120,vy:2.9*d.spd,min:80,max:460}
     ];
-    // 3 Timed Riddles
     const pool=[...RIDDLES].sort(()=>Math.random()-0.5).slice(0,3);
     S.altars=[
       {x:320,y:255,done:false,riddle:pool[0]},
@@ -916,27 +905,24 @@ function initStageState(num){
     S.relic={x:740,y:105,got:S.relicGot};
     S.riddleOpen=false;
   }else if(num===9){
-    // Stage 9: Secret Family Bonus Stage
     S.px=W/2;S.py=430;S.vy=0;S.onG=true;S.timer=25;S.drops=[];S.spawnT=6;
   }
 }
 
-/* ==================== SOCCER & DANCE INITIALIZERS ==================== */
+/* ==================== SOCCER (NO GOALKEEPERS!) & DANCE ==================== */
 function initSoccerMatch(isSup,step){
   const d=getDiff();
   const oppNames=isSup?['Campeão Asiático','Campeão Américas','Gigante Europeu']:['Rival FC'];
   const oppCols=isSup?['#ef4444','#eab308','#2563eb']:['#ea580c'];
-  const boost=isSup?(1+step*0.18):1;
+  const boost=isSup?(1+step*0.16):1;
   S={
     mode:'soccer',isSup,step,invuln:0,t:0,relicGot:!!(G.relics&(1<<1)),
     px:240,py:H/2,vx:0,vy:0,facing:1,sp:100,
-    ex:680,ey:H/2,evx:0,evy:0,eSpd:(2.9+d.idx*0.45)*d.spd*boost,
-    gky:H/2,gkSpd:(3.0+d.idx*0.55)*d.spd*boost,
-    pgky:H/2,
+    ex:690,ey:H/2,eSpd:(2.35+d.idx*0.55)*d.spd*boost,
     bx:W/2,by:H/2,bvx:0,bvy:0,
     pGoals:0,eGoals:0,timer:60,
     oppName:oppNames[step]||'Rival FC',oppCol:oppCols[step]||'#ea580c',
-    cornerStuck:0,kickoffLock:0,
+    cornerStuck:0,kickoffLock:30,
     coins:[]
   };
   if(!isSup){
@@ -951,16 +937,16 @@ function initSoccerMatch(isSup,step){
 function initDanceStage(isSup,step){
   const d=getDiff();
   const songs=isSup?[
-    {name:'Valsa das Flores',minScore:7.0,spd:3.8,dbl:0.18,len:36},
-    {name:'O Lago dos Cisnes',minScore:8.0,spd:4.6,dbl:0.32,len:42},
-    {name:'Grande Final da Ópera',minScore:9.0,spd:5.3,dbl:0.45,len:48}
-  ]:[{name:'Espetáculo da Constância',minScore:d.danceMin/10,spd:3.7*d.spd,dbl:0.18+d.idx*0.1,len:38}];
+    {name:'Valsa das Flores',minScore:7.0,spd:3.7,dbl:0.18,len:36},
+    {name:'O Lago dos Cisnes',minScore:8.0,spd:4.5,dbl:0.30,len:42},
+    {name:'Grande Final da Ópera',minScore:9.0,spd:5.2,dbl:0.42,len:48}
+  ]:[{name:'Espetáculo da Constância',minScore:d.danceMin/10,spd:3.4*d.spd,dbl:0.15+d.idx*0.1,len:38}];
   const cfg=songs[step]||songs[0];
   S={
     mode:'dance',isSup,step,invuln:0,t:0,relicGot:!!(G.relics&(1<<1)),
     song:cfg,notes:[],spawnT:30,timer:cfg.len,
     hits:0,total:0,combo:0,maxCombo:0,score:0,
-    lanes:[260,390,570,700],keys:['left','up','down','right'],syms:['◀','▲','▼','▶'],cols:['#ec4899','#38bdf8','#facc15','#a855f7']
+    lanes:[260,390,570,700],syms:['◀','▲','▼','▶'],cols:['#ec4899','#38bdf8','#facc15','#a855f7']
   };
 }
 
@@ -972,7 +958,7 @@ function startBoss7(){
   G.prepSub='Ignore os baús falsos (armadilhas)! Dispare com A e use Especial com B!';
   const hp=Math.round(180*d.bossHpMul);
   S.px=140;S.py=H/2;S.sp=100;S.cd=0;
-  S.boss={x:770,y:H/2,vy:2.6*d.spd,hp,maxHp:hp,atkT:35,fury:false,flash:0};
+  S.boss={x:770,y:H/2,vy:2.5*d.spd,hp,maxHp:hp,atkT:38,fury:false,flash:0};
   S.pShots=[];S.bShots=[];
   document.getElementById('lbl-a').textContent='TIRO';
 }
@@ -984,7 +970,7 @@ function startBoss8(){
   G.prepSub='Quebre o Escudo Regenerativo! Seu patrimônio fortalece seus disparos!';
   const hp=Math.round(250*d.bossHpMul);
   S.px=130;S.py=H/2;S.sp=100;S.cd=0;
-  S.boss={x:780,y:H/2,vy:2.8*d.spd,hp,maxHp:hp,shield:60,maxShield:60,shRegen:0,atkT:32,fury:false,flash:0};
+  S.boss={x:780,y:H/2,vy:2.7*d.spd,hp,maxHp:hp,shield:60,maxShield:60,shRegen:0,atkT:34,fury:false,flash:0};
   S.pShots=[];S.bShots=[];
   document.getElementById('lbl-a').textContent='TIRO';
 }
@@ -997,7 +983,6 @@ function update(){
   if(G.bannerTimer>0)G.bannerTimer--;
   if(S.invuln>0)S.invuln--;
 
-  // Particles & Popups
   for(let i=G.particles.length-1;i>=0;i--){
     const p=G.particles[i];p.x+=p.vx;p.y+=p.vy;p.life--;
     if(p.life<=0)G.particles.splice(i,1);
@@ -1031,113 +1016,116 @@ function update(){
   clearJust();
 }
 
-/* --- STAGE 1: PLATFORMER (ALEX KIDD) --- */
+/* --- STAGE 1: PLATFORMER + STOMPABLE GHOSTS (+70 COINS!) --- */
 function updateStage1(){
   const d=getDiff(),ch=getChar();
   S.timer-=1/60;
-  if(S.timer<=0){hurtPlayer(S.px,S.py,'TEMPO ESGOTADO!');S.timer=15;return;}
-  const mv=4.8*d.spd;
+  if(S.timer<=0){hurtPlayer(S.px,S.py,'TEMPO ESGOTADO!');S.timer=20;return;}
+  const mv=4.9*d.spd;
   if(K.left){S.vx=-mv;S.facing=-1;}else if(K.right){S.vx=mv;S.facing=1;}else S.vx*=0.75;
   const maxJ=ch.type==='ballet'?2:1;
-  if((J.a||J.up)&&S.jumps<maxJ){S.vy=-13.2;S.jumps++;S.onG=false;SFX.jump();addParts(S.px,S.py+20,'#fff',5,2);}
-  if(J.b&&ch.type==='soccer'){SFX.kick();addParts(S.px+S.facing*20,S.py,'#facc15',8,4);S.ghosts.forEach(g=>{if(Math.hypot(g.x-S.px,g.y-S.py)<115){g.x+=S.facing*140;addPop(g.x,g.y,'AFASTADO!','#38bdf8');}});}
-  S.vy+=0.62;S.px+=S.vx;S.py+=S.vy;S.onG=false;
-  // Platforms (including crumbling platforms: collapse 0.8s after touch)
+  if((J.a||J.up)&&S.jumps<maxJ){S.vy=-13.6;S.jumps++;S.onG=false;SFX.jump();addParts(S.px,S.py+20,'#fff',5,2);}
+  if(J.b&&ch.type==='soccer'){
+    SFX.kick();addParts(S.px+S.facing*20,S.py,'#facc15',8,4);
+    S.ghosts.forEach(g=>{if(!g.dead&&Math.hypot(g.x-S.px,g.y-S.py)<120){g.x+=S.facing*130;addPop(g.x,g.y,'AFASTADO!','#38bdf8');}});
+  }
+  S.vy+=0.60;S.px+=S.vx;S.py+=S.vy;S.onG=false;
+  const crumbLim=d.idx===0?68:48;
   S.plats.forEach(p=>{
-    if(p.crumb&&p.st>0){p.st++;if(p.st>48){p.gone=true;}if(p.st>210){p.gone=false;p.st=0;}}
+    if(p.crumb&&p.st>0){p.st++;if(p.st>crumbLim){p.gone=true;}if(p.st>210){p.gone=false;p.st=0;}}
     if(p.gone)return;
-    if(S.vy>=0&&S.px>p.x-12&&S.px<p.x+p.w+12&&S.py+22>=p.y&&S.py+22<=p.y+22){
+    if(S.vy>=0&&S.px>p.x-12&&S.px<p.x+p.w+12&&S.py+22>=p.y&&S.py+22<=p.y+24){
       S.py=p.y-22;S.vy=0;S.onG=true;S.jumps=0;
       if(p.crumb&&p.st===0) p.st=1;
     }
   });
-  if(S.py>H+60){S.px=Math.max(60,S.px-160);S.py=200;S.vy=0;hurtPlayer(S.px,S.py,'CAIU!');}
+  if(S.py>H+60){S.px=Math.max(60,S.px-150);S.py=190;S.vy=0;hurtPlayer(S.px,S.py,'CAIU!');}
   S.px=Math.max(20,Math.min(S.len-20,S.px));
   S.camX=Math.max(0,Math.min(S.len-W,S.px-W*0.35));
-  // Coins
+
   S.coins.forEach(c=>{if(!c.got&&Math.hypot(S.px-c.x,S.py-c.y)<28){c.got=true;collectCoin(c.x,c.y,c.v);}});
-  // Debt blocks
   S.debtBlocks.forEach(b=>{
-    if(!b.hit&&Math.hypot(S.px-b.x,S.py-b.y)<32){
+    if(!b.hit&&Math.hypot(S.px-b.x,S.py-b.y)<30){
       b.hit=true;G.pocket+=30;G.debtTurns+=3;SFX.hit();
       addPop(b.x,b.y-15,'+30 PARCELADO! (-15 x3)','#ef4444');updateHud();
     }
   });
-  // Wall-phasing Inflation Ghosts
+
+  // Inflation Ghosts: JUMP ON TOP to defeat (+70 coins)!
   S.ghosts.forEach(g=>{
+    if(g.dead)return;
     const dx=S.px-g.x,dy=S.py-g.y,dist=Math.hypot(dx,dy)||1;
-    if(dist<420){g.x+=(dx/dist)*g.spd;g.y+=(dy/dist)*g.spd;}
-    if(dist<26&&S.invuln<=0){
-      const loss=Math.round(G.pocket*0.15);G.pocket=Math.max(0,G.pocket-loss);
-      hurtPlayer(S.px,S.py,`INFLAÇÃO -${loss}🪙`);
+    if(dist<340){g.x+=(dx/dist)*g.spd;g.y+=(dy/dist)*(g.spd*0.65);}
+    else{g.y=g.baseY+Math.sin(G.tick*0.06+g.x)*16;}
+    if(dist<30){
+      // Stomp check: falling and player is above ghost center
+      if(S.vy>0&&S.py<g.y+8){
+        g.dead=true;S.vy=-10.8;S.jumps=0;
+        G.pocket+=70;G.stageGhostKills++;
+        SFX.stomp();
+        addPop(g.x,g.y-20,'+70🪙 FANTASMA DERROTADO!','#4ade80');
+        addParts(g.x,g.y,'#a855f7',14,5);addParts(g.x,g.y,'#facc15',10,4);
+        updateHud();
+      }else if(S.invuln<=0){
+        const loss=Math.round(G.pocket*0.15);G.pocket=Math.max(0,G.pocket-loss);
+        hurtPlayer(S.px,S.py,`INFLAÇÃO -${loss}🪙`);
+      }
     }
   });
-  // Relic
+
   if(!S.relic.got&&Math.hypot(S.px-S.relic.x,S.py-S.relic.y)<30){
     S.relic.got=true;G.relics|=1;SFX.relic();addPop(S.relic.x,S.relic.y,'RELÍQUIA!','#facc15');updateHud();
   }
-  // Goal
   if(S.px>=S.goalX){winStage();}
 }
 
-/* --- STAGE 2 & SUPREME: SOCCER ARCADE (ANTI-CORNER TRAP + GOALS CONCEDED = -1 LIFE) --- */
+/* --- STAGE 2 & SUPREME: SOCCER ARCADE (NO GOALKEEPERS!) --- */
 function updateSoccer(){
   const d=getDiff(),ch=getChar();
   S.t++;S.timer-=1/60;
   if(S.kickoffLock>0)S.kickoffLock--;
   const L=60,R=W-60,T=74,B=H-44;
-  const mv=4.8*d.spd;
-  if(K.left){S.vx=-mv;S.facing=-1;}else if(K.right){S.vx=mv;S.facing=1;}else S.vx*=0.7;
-  if(K.up)S.vy=-mv;else if(K.down)S.vy=mv;else S.vy*=0.7;
+  const mv=5.0*d.spd;
+  if(K.left){S.vx=-mv;S.facing=-1;}else if(K.right){S.vx=mv;S.facing=1;}else S.vx*=0.72;
+  if(K.up)S.vy=-mv;else if(K.down)S.vy=mv;else S.vy*=0.72;
   S.px=Math.max(L+14,Math.min(R-14,S.px+S.vx));
   S.py=Math.max(T+14,Math.min(B-14,S.py+S.vy));
-  S.sp=Math.min(100,S.sp+0.35);
+  S.sp=Math.min(100,S.sp+0.42);
 
-  // Opponent AI (tighter marking + intercepts)
+  // Opponent AI (no goalkeepers — plays 1v1 open field)
   if(S.kickoffLock<=0){
-    const tx=S.bx+18,ty=S.by;
+    const tx=S.bx+16,ty=S.by;
     const dx=tx-S.ex,dy=ty-S.ey,dist=Math.hypot(dx,dy)||1;
     S.ex+=Math.max(-S.eSpd,Math.min(S.eSpd,(dx/dist)*S.eSpd));
     S.ey+=Math.max(-S.eSpd,Math.min(S.eSpd,(dy/dist)*S.eSpd));
   }
   S.ex=Math.max(L+20,Math.min(R-20,S.ex));S.ey=Math.max(T+20,Math.min(B-20,S.ey));
 
-  // Goalkeepers (agile opponent GK)
-  const gMin=H/2-68,gMax=H/2+68;
-  S.gky+=Math.max(-S.gkSpd,Math.min(S.gkSpd,S.by-S.gky));
-  S.gky=Math.max(gMin,Math.min(gMax,S.gky));
-  S.pgky+=Math.max(-2.6,Math.min(2.6,S.by-S.pgky));
-  S.pgky=Math.max(gMin,Math.min(gMax,S.pgky));
-
-  // Player kick / dribble
+  // Player kick / special / dribble
   const dp=Math.hypot(S.bx-S.px,S.by-S.py);
-  if(dp<28){
-    if(J.b&&S.sp>=50){
-      S.sp-=50;const ang=Math.atan2((S.by-S.py)*0.5+(H/2-S.by)*0.15,1);
-      S.bvx=14.5;S.bvy=(K.up?-5.5:K.down?5.5:(Math.random()-.5)*4);
+  if(dp<30){
+    if(J.b&&S.sp>=45){
+      S.sp-=45;
+      S.bvx=14.2;S.bvy=(K.up?-5.2:K.down?5.2:(H/2-S.by)*0.03);
       SFX.kick();addParts(S.bx,S.by,ch.acc,14,5);addPop(S.px,S.py-22,ch.specName+'!',ch.acc);
     }else if(J.a){
-      S.bvx=S.facing*10.5;S.bvy=(K.up?-4:K.down?4:0);SFX.kick();
+      S.bvx=(K.left?-10.8:11.2);S.bvy=(K.up?-4.8:K.down?4.8:(H/2-S.by)*0.02);
+      SFX.kick();
     }else{
-      const a=Math.atan2(S.by-S.py,S.bx-S.px);S.bvx=Math.cos(a)*5.8;S.bvy=Math.sin(a)*5.8;
+      const a=Math.atan2(S.by-S.py,S.bx-S.px);
+      S.bvx=Math.cos(a)*6.0;S.bvy=Math.sin(a)*6.0;
     }
   }
   // Opponent kick towards left goal
   if(S.kickoffLock<=0&&Math.hypot(S.bx-S.ex,S.by-S.ey)<26){
-    const a=Math.atan2(H/2+(Math.random()-.5)*90-S.by,L-S.bx);
-    S.bvx=Math.cos(a)*(8.5+d.idx*1.2);S.bvy=Math.sin(a)*(8.5+d.idx*1.2);SFX.kick();
-  }
-  // GK saves
-  if(Math.hypot(S.bx-(R-18),S.by-S.gky)<26&&S.bvx>0){
-    if(S.bvx<12.2){S.bvx=-8;S.bvy=(Math.random()-.5)*7;SFX.shield();addPop(R-40,S.gky,'DEFESA!','#38bdf8');}
-  }
-  if(Math.hypot(S.bx-(L+18),S.by-S.pgky)<24&&S.bvx<0){
-    S.bvx=7.5;S.bvy=(Math.random()-.5)*6;SFX.shield();
+    const a=Math.atan2(H/2+(Math.random()-.5)*110-S.by,L-S.bx);
+    const kSpd=7.2+d.idx*1.4;
+    S.bvx=Math.cos(a)*kSpd;S.bvy=Math.sin(a)*kSpd;SFX.kick();
   }
 
-  // Ball physics + corner bevel
-  S.bx+=S.bvx;S.by+=S.bvy;S.bvx*=0.975;S.bvy*=0.975;
-  const inGoalY=S.by>H/2-68&&S.by<H/2+68;
+  // Ball physics
+  S.bx+=S.bvx;S.by+=S.bvy;S.bvx*=0.976;S.bvy*=0.976;
+  const inGoalY=S.by>H/2-76&&S.by<H/2+76;
   if(S.by<T+10){S.by=T+10;S.bvy=Math.abs(S.bvy)*0.85;}
   if(S.by>B-10){S.by=B-10;S.bvy=-Math.abs(S.bvy)*0.85;}
   if(!inGoalY){
@@ -1145,21 +1133,18 @@ function updateSoccer(){
     if(S.bx>R-10){S.bx=R-10;S.bvx=-Math.abs(S.bvx)*0.85;}
   }
 
-  // Anti-corner stuck detector (>0.8s = 48 frames) -> TIRO DE META!
+  // Anti-corner stuck detector -> TIRO DE META!
   const nearCorner=(S.bx<L+70||S.bx>R-70)&&(S.by<T+70||S.by>B-70);
   const stuck=nearCorner&&Math.hypot(S.bvx,S.bvy)<2.4;
   if(stuck){
     S.cornerStuck++;
     if(S.cornerStuck>48){
       S.cornerStuck=0;SFX.whistle();
-      showBanner('⚽ TIRO DE META!', '#38bdf8', 70);
-      const leftSide=S.bx<W/2;
-      if(leftSide){
-        S.bx=L+95;S.by=H/2;S.bvx=2;S.bvy=0;
-        S.px=L+65;S.py=H/2;S.ex=W/2+90;S.ey=H/2;
+      showBanner('⚽ TIRO DE META!','#38bdf8',70);
+      if(S.bx<W/2){
+        S.bx=L+95;S.by=H/2;S.bvx=2;S.bvy=0;S.px=L+65;S.py=H/2;S.ex=W/2+90;S.ey=H/2;
       }else{
-        S.bx=R-95;S.by=H/2;S.bvx=-2;S.bvy=0;
-        S.ex=R-65;S.ey=H/2;S.px=W/2-90;S.py=H/2;
+        S.bx=R-95;S.by=H/2;S.bvx=-2;S.bvy=0;S.ex=R-65;S.ey=H/2;S.px=W/2-90;S.py=H/2;
       }
       S.kickoffLock=60;
     }
@@ -1170,7 +1155,10 @@ function updateSoccer(){
     S.pGoals++;SFX.goal();
     showBanner(ch.goalTxt,ch.acc,95);
     addParts(R-20,H/2,ch.c1,22,7);addParts(R-20,H/2,ch.acc,16,6);
-    if(!S.isSup){collectCoin(W/2,H/2,30);if(S.pGoals>=3&&!S.relicGot){S.relicGot=true;G.relics|=(1<<1);SFX.relic();addPop(W/2,H/2-40,'RELÍQUIA!','#facc15');}}
+    if(!S.isSup){
+      collectCoin(W/2,H/2,30);
+      if(S.pGoals>=3&&!S.relicGot){S.relicGot=true;G.relics|=(1<<1);SFX.relic();addPop(W/2,H/2-40,'RELÍQUIA!','#facc15');}
+    }
     S.bx=W/2;S.by=H/2;S.bvx=0;S.bvy=0;S.px=240;S.py=H/2;S.ex=700;S.ey=H/2;S.kickoffLock=50;
   }else if(inGoalY&&S.bx<L-6){
     S.eGoals++;
@@ -1180,7 +1168,6 @@ function updateSoccer(){
     if(!G.running)return;
   }
 
-  // Coins
   S.coins.forEach(c=>{if(!c.got&&Math.hypot(S.px-c.x,S.py-c.y)<28){c.got=true;collectCoin(c.x,c.y,c.v);}});
 
   if(S.timer<=0){
@@ -1189,38 +1176,34 @@ function updateSoccer(){
     }else if(S.pGoals===S.eGoals){
       S.timer=15;showBanner('⚡ GOL DE OURO! (+15s)','#facc15',70);SFX.whistle();
     }else{
-      hurtPlayer(S.px,S.py,'DERROTA!');
-      if(G.running){G.lives=0;onLivesDepleted();}
+      G.lives=0;onLivesDepleted();
     }
   }
 }
 
-/* --- STAGE 2 & SUPREME: DANCE / BALLET (CHORUS SPEEDUP + DOUBLE NOTES) --- */
+/* --- STAGE 2 & SUPREME: DANCE / BALLET --- */
 function updateDance(){
   const ch=getChar();
   S.t++;S.timer-=1/60;
   const chorus=S.timer<S.song.len*0.45;
-  const spd=S.song.spd*(chorus?1.24:1);
+  const spd=S.song.spd*(chorus?1.2:1);
   S.spawnT--;
   if(S.spawnT<=0&&S.timer>2){
-    S.spawnT=Math.max(18,Math.round((chorus?26:34)/getDiff().spd));
-    const l1=Math.floor(Math.random()*4);
-    const v1=randCoinVal();
+    S.spawnT=Math.max(20,Math.round((chorus?28:36)/getDiff().spd));
+    const l1=Math.floor(Math.random()*4),v1=randCoinVal();
     S.notes.push({lane:l1,y:40,v:v1,hit:false,miss:false});
     if(!S.isSup) G.stageAvail+=v1;
     if(Math.random()<S.song.dbl){
-      const l2=(l1+1+Math.floor(Math.random()*3))%4;
-      const v2=randCoinVal();
+      const l2=(l1+1+Math.floor(Math.random()*3))%4,v2=randCoinVal();
       S.notes.push({lane:l2,y:40,v:v2,hit:false,miss:false});
       if(!S.isSup) G.stageAvail+=v2;
     }
   }
   const hitY=445;
-  // Check inputs (also allow A/B to hit closest note on mobile comfort)
   const pressed=[J.left,J.up,J.down,J.right];
   for(let l=0;l<4;l++){
     if(pressed[l]){
-      const n=S.notes.find(x=>!x.hit&&!x.miss&&x.lane===l&&Math.abs(x.y-hitY)<52);
+      const n=S.notes.find(x=>!x.hit&&!x.miss&&x.lane===l&&Math.abs(x.y-hitY)<56);
       if(n){
         n.hit=true;S.hits++;S.total++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
         S.score+=100+S.combo*10;
@@ -1231,7 +1214,7 @@ function updateDance(){
     }
   }
   if(J.a||J.b){
-    const n=S.notes.find(x=>!x.hit&&!x.miss&&Math.abs(x.y-hitY)<52);
+    const n=S.notes.find(x=>!x.hit&&!x.miss&&Math.abs(x.y-hitY)<56);
     if(n){
       n.hit=true;S.hits++;S.total++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
       S.score+=110+S.combo*12;
@@ -1241,7 +1224,7 @@ function updateDance(){
   }
   for(let i=S.notes.length-1;i>=0;i--){
     const n=S.notes[i];n.y+=spd;
-    if(!n.hit&&!n.miss&&n.y>hitY+48){
+    if(!n.hit&&!n.miss&&n.y>hitY+50){
       n.miss=true;S.total++;S.combo=0;SFX.hit();addPop(S.lanes[n.lane],hitY,'ERROU!','#ef4444');
       if(S.total%5===0) hurtPlayer(S.lanes[n.lane],hitY,'DESAFINOU -1 VIDA');
     }
@@ -1260,7 +1243,7 @@ function updateDance(){
   }
 }
 
-/* --- STAGE 3: 2-ROUND FIGHTING (BLOCKS SPAM + COUNTER-ATTACKS) --- */
+/* --- STAGE 3: 2-ROUND FIGHTING --- */
 function updateStage3(){
   const d=getDiff(),ch=getChar(),p=S.p,e=S.e;
   const mv=5.2*d.spd;
@@ -1268,50 +1251,45 @@ function updateStage3(){
   p.x=Math.max(80,Math.min(W-80,p.x));
   p.blk=K.down?1:0;
   if(p.cd>0)p.cd--;if(p.atk>0)p.atk--;
-  p.sp=Math.min(100,p.sp+0.32);
+  p.sp=Math.min(100,p.sp+0.35);
 
-  // Player Attack A
   if(J.a&&p.cd<=0){
     p.atk=14;p.cd=18;p.spam++;SFX.kick();
-    if(Math.abs(p.x-e.x)<105){
+    if(Math.abs(p.x-e.x)<108){
       if(e.blk>0||p.spam>=3){
         e.blk=22;SFX.shield();addPop(e.x,e.y-50,'BLOQUEOU!','#38bdf8');
-        // Instant counter-attack!
-        if(p.blk===0){p.hp-=14+d.idx*3;hurtPlayer(p.x,p.y,'CONTRA-ATAQUE!');}
+        if(p.blk===0){p.hp-=12+d.idx*3;G.shake=8;SFX.hit();addPop(p.x,p.y-40,'CONTRA-ATAQUE!','#ef4444');}
         p.spam=0;
       }else{
-        e.hp-=12;SFX.bossHit();addPop(e.x,e.y-45,'-12','#facc15');addParts(e.x,e.y-10,'#facc15',8,4);
+        e.hp-=14;SFX.bossHit();addPop(e.x,e.y-45,'-14','#facc15');addParts(e.x,e.y-10,'#facc15',8,4);
       }
     }
   }
-  // Player Special B
   if(J.b&&p.sp>=45){
     p.sp-=45;p.spam=0;SFX.coin30();
-    S.proj.push({x:p.x+p.facing*30,y:p.y-14,vx:p.facing*11,own:'p',dmg:24+Math.min(20,Math.floor(totalWealth()/80))});
+    S.proj.push({x:p.x+p.facing*30,y:p.y-14,vx:p.facing*11,own:'p',dmg:25+Math.min(22,Math.floor(totalWealth()/80))});
     addPop(p.x,p.y-50,ch.specName+'!',ch.acc);
   }
 
-  // Enemy AI (frequent attacks & blocks)
   if(e.cd>0)e.cd--;if(e.atk>0)e.atk--;if(e.blk>0)e.blk--;
   const dx=p.x-e.x;e.facing=dx>0?1:-1;
-  if(Math.abs(dx)>95) e.x+=e.facing*(3.2+d.idx*0.6)*d.spd;
+  if(Math.abs(dx)>95) e.x+=e.facing*(3.0+d.idx*0.6)*d.spd;
   e.aiT-=d.bossAtkMul;
   if(e.aiT<=0){
-    e.aiT=Math.max(24,58-d.idx*12);
+    e.aiT=Math.max(26,62-d.idx*12);
     if(Math.abs(dx)<115){
       e.atk=16;SFX.hit();
-      const dmg=p.blk?5:(15+d.idx*4);
+      const dmg=p.blk?4:(14+d.idx*4);
       p.hp-=dmg;addPop(p.x,p.y-40,p.blk?`DEF -${dmg}`:`-${dmg}`,p.blk?'#38bdf8':'#ef4444');
       if(!p.blk) G.shake=8;
     }else{
-      S.proj.push({x:e.x+e.facing*30,y:e.y-14,vx:e.facing*(8.5+d.idx),own:'e',dmg:14+d.idx*3});
+      S.proj.push({x:e.x+e.facing*30,y:e.y-14,vx:e.facing*(8.2+d.idx),own:'e',dmg:12+d.idx*3});
     }
   }
 
-  // Projectiles
   for(let i=S.proj.length-1;i>=0;i--){
     const pr=S.proj[i];pr.x+=pr.vx;
-    if(pr.own==='p'&&Math.abs(pr.x-e.x)<36){
+    if(pr.own==='p'&&Math.abs(pr.x-e.x)<38){
       e.hp-=pr.dmg;SFX.bossHit();addParts(e.x,e.y-10,'#38bdf8',12,5);
       addPop(e.x,e.y-55,`-${pr.dmg} ESP!`,'#38bdf8');
       if(e.hp<=0) S.specWin=true;
@@ -1324,16 +1302,12 @@ function updateStage3(){
     }
     if(pr.x<0||pr.x>W) S.proj.splice(i,1);
   }
-  // Coins on floor
   S.coins.forEach(c=>{if(!c.got&&Math.abs(p.x-c.x)<34){c.got=true;collectCoin(c.x,c.y,c.v);}});
 
-  // Round check
   if(e.hp<=0){
     S.pWins++;SFX.clear();
     if(S.specWin&&!S.relicGot){S.relicGot=true;G.relics|=(1<<2);SFX.relic();addPop(W/2,160,'RELÍQUIA!','#facc15');}
-    if(S.pWins>=2){
-      G.pocket+=150;addPop(W/2,200,'VITÓRIA +150🪙!','#4ade80');updateHud();winStage();return;
-    }
+    if(S.pWins>=2){G.pocket+=150;addPop(W/2,200,'VITÓRIA +150🪙!','#4ade80');updateHud();winStage();return;}
     S.round++;p.hp=p.maxHp;e.hp=e.maxHp;p.x=240;e.x=720;S.proj=[];
     showBanner(`ROUND ${S.round}!`,'#facc15',75);
   }else if(p.hp<=0){
@@ -1344,78 +1318,61 @@ function updateStage3(){
   }
 }
 
-/* --- STAGE 4: RACING (MARIO KART 64) --- */
+/* --- STAGE 4: RACING --- */
 function updateStage4(){
   const d=getDiff();
   S.timer-=1/60;
-  const surge=S.timer<15?1.28:1;
+  const surge=S.timer<15?1.25:1;
   const steer=0.042*d.spd;
   if(K.left)S.px-=steer;if(K.right)S.px+=steer;
   S.px=Math.max(-0.92,Math.min(0.92,S.px));
   const boost=(K.b||K.a)&&S.turbo>0;
   if(boost){S.turbo=Math.max(0,S.turbo-0.9);}else{S.turbo=Math.min(100,S.turbo+0.28);}
-  const spd=(boost?11.5:7.4)*d.spd*surge;
-  S.dist+=spd;
+  S.dist+=(boost?11.5:7.4)*d.spd*surge;
 
   S.obs.forEach(o=>{
     if(!o.hit&&Math.abs(o.z-S.dist)<28&&Math.abs(o.x-S.px)<0.26){
       o.hit=true;
-      if(o.type==='short'){
-        G.pocket=Math.max(0,G.pocket-30);
-        hurtPlayer(W/2+S.px*220,420,'ATALHO FALSO -30🪙!');
-      }else{
-        hurtPlayer(W/2+S.px*220,420,'BATEU! -1 VIDA');
-      }
+      if(o.type==='short'){G.pocket=Math.max(0,G.pocket-30);hurtPlayer(W/2+S.px*220,420,'ATALHO FALSO -30🪙!');}
+      else hurtPlayer(W/2+S.px*220,420,'BATEU! -1 VIDA');
     }
   });
   S.coins.forEach(c=>{
-    if(!c.got&&Math.abs(c.z-S.dist)<34&&Math.abs(c.x-S.px)<0.28){
-      c.got=true;collectCoin(W/2+c.x*220,410,c.v);
-    }
+    if(!c.got&&Math.abs(c.z-S.dist)<34&&Math.abs(c.x-S.px)<0.28){c.got=true;collectCoin(W/2+c.x*220,410,c.v);}
   });
   S.portals.forEach(p=>{
-    if(!p.got&&Math.abs(p.z-S.dist)<40&&Math.abs(p.x-S.px)<0.3){
-      p.got=true;G.relics|=(1<<3);SFX.relic();addPop(W/2,220,'RELÍQUIA DOURADA!','#facc15');updateHud();
-    }
+    if(!p.got&&Math.abs(p.z-S.dist)<40&&Math.abs(p.x-S.px)<0.3){p.got=true;G.relics|=(1<<3);SFX.relic();addPop(W/2,220,'RELÍQUIA DOURADA!','#facc15');updateHud();}
   });
   if(S.dist>=S.goal){winStage();}
-  else if(S.timer<=0){hurtPlayer(W/2,400,'TEMPO ESGOTADO!');S.timer=12;}
+  else if(S.timer<=0){hurtPlayer(W/2,400,'TEMPO ESGOTADO!');S.timer=15;}
 }
 
-/* --- STAGE 5: BATTLE ROYALE ILHA DAS SKINS (FAST STORM + CHASING FAKE CRATES) --- */
+/* --- STAGE 5: BATTLE ROYALE ILHA DAS SKINS --- */
 function updateStage5(){
   const d=getDiff();
   S.timer-=1/60;S.t++;
-  const mv=4.7*d.spd;
+  const mv=4.8*d.spd;
   if(K.left)S.px-=mv;if(K.right)S.px+=mv;if(K.up)S.py-=mv;if(K.down)S.py+=mv;
   S.px=Math.max(30,Math.min(W-30,S.px));S.py=Math.max(30,Math.min(H-30,S.py));
-  // 35% faster storm closing
-  S.stormR=Math.max(85,S.stormR-0.19*d.spd);
-  if(Math.hypot(S.px-W/2,S.py-H/2)>S.stormR&&S.t%35===0){
-    hurtPlayer(S.px,S.py,'TEMPESTADE -1 VIDA!');
-  }
+  S.stormR=Math.max(85,S.stormR-0.18*d.spd);
+  if(Math.hypot(S.px-W/2,S.py-H/2)>S.stormR&&S.t%38===0) hurtPlayer(S.px,S.py,'TEMPESTADE -1 VIDA!');
+
   S.spawnT--;
   if(S.spawnT<=0){
-    S.spawnT=Math.max(40,75-d.idx*12);
-    const fake=Math.random()<0.62;
-    const ang=Math.random()*Math.PI*2,rad=Math.random()*(S.stormR-40);
-    S.crates.push({x:W/2+Math.cos(ang)*rad,y:H/2+Math.sin(ang)*rad,fake,life:240,got:false});
+    S.spawnT=Math.max(42,78-d.idx*12);
+    const fake=Math.random()<0.60,ang=Math.random()*Math.PI*2,rad=Math.random()*(S.stormR-40);
+    S.crates.push({x:W/2+Math.cos(ang)*rad,y:H/2+Math.sin(ang)*rad,fake,life:230,got:false});
   }
   for(let i=S.crates.length-1;i>=0;i--){
     const cr=S.crates[i];cr.life--;
-    // Fake SKIN crates slightly chase the player when nearby!
     if(cr.fake){
       const dx=S.px-cr.x,dy=S.py-cr.y,dist=Math.hypot(dx,dy)||1;
-      if(dist<210){cr.x+=(dx/dist)*(1.35+d.idx*0.25);cr.y+=(dy/dist)*(1.35+d.idx*0.25);}
+      if(dist<200){cr.x+=(dx/dist)*(1.2+d.idx*0.25);cr.y+=(dy/dist)*(1.2+d.idx*0.25);}
     }
     if(!cr.got&&Math.hypot(S.px-cr.x,S.py-cr.y)<30){
       cr.got=true;
-      if(cr.fake){
-        G.pocket=Math.max(0,G.pocket-40);
-        hurtPlayer(cr.x,cr.y,'SKIN INÚTIL -40🪙!');
-      }else{
-        collectCoin(cr.x,cr.y,30);addPop(cr.x,cr.y-28,'ATIVO REAL!','#4ade80');
-      }
+      if(cr.fake){G.pocket=Math.max(0,G.pocket-40);hurtPlayer(cr.x,cr.y,'SKIN INÚTIL -40🪙!');}
+      else{collectCoin(cr.x,cr.y,30);addPop(cr.x,cr.y-28,'ATIVO REAL!','#4ade80');}
       S.crates.splice(i,1);continue;
     }
     if(cr.life<=0){
@@ -1424,22 +1381,19 @@ function updateStage5(){
     }
   }
   S.coins.forEach(c=>{if(!c.got&&Math.hypot(S.px-c.x,S.py-c.y)<26){c.got=true;collectCoin(c.x,c.y,c.v);}});
-  if(!S.relic.got&&Math.hypot(S.px-S.relic.x,S.py-S.relic.y)<28){
-    S.relic.got=true;G.relics|=(1<<4);SFX.relic();addPop(S.relic.x,S.relic.y,'RELÍQUIA!','#facc15');updateHud();
-  }
+  if(!S.relic.got&&Math.hypot(S.px-S.relic.x,S.py-S.relic.y)<28){S.relic.got=true;G.relics|=(1<<4);SFX.relic();addPop(S.relic.x,S.relic.y,'RELÍQUIA!','#facc15');updateHud();}
   if(S.timer<=0) winStage();
 }
 
-/* --- STAGE 6: ENDLESS RUNNER (VAMPIRES = -1 LIFE + COIN DRAIN) --- */
+/* --- STAGE 6: ENDLESS RUNNER (VAMPIRES = -1 LIFE + DRAIN) --- */
 function updateStage6(){
   const d=getDiff();
   S.timer-=1/60;S.t++;
-  const surge=S.timer<15?1.32:1;
+  const surge=S.timer<15?1.28:1;
   if(J.left)S.lane=Math.max(0,S.lane-1);
   if(J.right)S.lane=Math.min(2,S.lane+1);
   const lx=[W*0.32,W*0.5,W*0.68];
 
-  // Continuous vampire drain
   if(S.vampires>0){
     S.drainT++;
     if(S.drainT>=45){
@@ -1448,42 +1402,31 @@ function updateStage6(){
       addPop(lx[S.lane],S.y-35,`VAMPIRO -${loss}🪙`,'#f87171');updateHud();
     }
   }
-  const spd=(6.2+d.idx*1.1)*d.spd*surge;
+  const spd=(5.8+d.idx*1.1)*d.spd*surge;
   S.spawnT--;
   if(S.spawnT<=0){
-    S.spawnT=Math.max(20,Math.round((34-d.idx*5)/surge));
-    const l=Math.floor(Math.random()*3);
-    const r=Math.random();
+    S.spawnT=Math.max(22,Math.round((36-d.idx*5)/surge));
+    const l=Math.floor(Math.random()*3),r=Math.random();
     if(r<0.42){
       S.items.push({lane:l,y:-30,type:'vamp'});
-      // Dual closure in harder modes or final 15s
       if(d.idx>=1||surge>1){
         const l2=(l+1+Math.floor(Math.random()*2))%3;
-        if(Math.random()<0.45) S.items.push({lane:l2,y:-30,type:'bar'});
+        if(Math.random()<0.42) S.items.push({lane:l2,y:-30,type:'bar'});
       }
-    }else if(r<0.65){
-      S.items.push({lane:l,y:-30,type:'bar'});
-    }else{
-      const v=randCoinVal();S.items.push({lane:l,y:-30,type:'coin',v});G.stageAvail+=v;
-    }
+    }else if(r<0.65){S.items.push({lane:l,y:-30,type:'bar'});}
+    else{const v=randCoinVal();S.items.push({lane:l,y:-30,type:'coin',v});G.stageAvail+=v;}
   }
   if(!S.relic.got&&!S.relic.spawned&&S.timer<22){S.relic.spawned=true;S.relic.y=-30;}
   if(S.relic.spawned&&!S.relic.got){
     S.relic.y+=spd*0.85;
-    if(S.relic.lane===S.lane&&Math.abs(S.relic.y-S.y)<36){
-      S.relic.got=true;G.relics|=(1<<5);SFX.relic();addPop(lx[S.lane],S.y-30,'RELÍQUIA!','#facc15');updateHud();
-    }
+    if(S.relic.lane===S.lane&&Math.abs(S.relic.y-S.y)<36){S.relic.got=true;G.relics|=(1<<5);SFX.relic();addPop(lx[S.lane],S.y-30,'RELÍQUIA!','#facc15');updateHud();}
   }
   for(let i=S.items.length-1;i>=0;i--){
     const it=S.items[i];it.y+=spd;
     if(it.lane===S.lane&&Math.abs(it.y-S.y)<34){
       if(it.type==='coin'){collectCoin(lx[it.lane],S.y,it.v);}
-      else if(it.type==='vamp'){
-        S.vampires++;G.pocket=Math.max(0,G.pocket-25);
-        hurtPlayer(lx[it.lane],S.y,'GRÁTIS 7D: -1 VIDA & -25🪙!');
-      }else{
-        hurtPlayer(lx[it.lane],S.y,'OBSTÁCULO -1 VIDA!');
-      }
+      else if(it.type==='vamp'){S.vampires++;G.pocket=Math.max(0,G.pocket-25);hurtPlayer(lx[it.lane],S.y,'GRÁTIS 7D: -1 VIDA & -25🪙!');}
+      else{hurtPlayer(lx[it.lane],S.y,'OBSTÁCULO -1 VIDA!');}
       S.items.splice(i,1);continue;
     }
     if(it.y>H+40){
@@ -1499,8 +1442,7 @@ function cellAt(px,py){return {c:Math.floor((px-S.ox)/S.ts),r:Math.floor((py-S.o
 function isSolid(c,r){return r<0||r>=S.rows||c<0||c>=S.cols||S.grid[r][c]!==0;}
 
 function updateStage7(){
-  const d=getDiff();
-  const mv=3.7*d.spd;
+  const d=getDiff(),mv=3.8*d.spd;
   let nx=S.px+(K.left?-mv:K.right?mv:0),ny=S.py+(K.up?-mv:K.down?mv:0);
   const rad=15;
   const ok=(x,y)=>!isSolid(Math.floor((x-rad-S.ox)/S.ts),Math.floor((y-rad-S.oy)/S.ts))
@@ -1510,36 +1452,26 @@ function updateStage7(){
   if(ok(nx,S.py))S.px=nx;
   if(ok(S.px,ny))S.py=ny;
 
-  // Drop Bomb (A or B)
   if((J.a||J.b)&&S.bombs.length<2){
     const cl=cellAt(S.px,S.py);
-    if(!S.bombs.some(b=>b.c===cl.c&&b.r===cl.r)){
-      S.bombs.push({c:cl.c,r:cl.r,t:90});SFX.jump();
-    }
+    if(!S.bombs.some(b=>b.c===cl.c&&b.r===cl.r)){S.bombs.push({c:cl.c,r:cl.r,t:90});SFX.jump();}
   }
-  // Update Bombs
   const reach=2+d.idx;
   for(let i=S.bombs.length-1;i>=0;i--){
     const b=S.bombs[i];b.t--;
     if(b.t<=0){
       SFX.explode();G.shake=10;
-      const dirs=[[0,0],[1,0],[-1,0],[0,1],[0,-1]];
-      dirs.forEach(([dc,dr])=>{
+      [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc,dr])=>{
         for(let step=0;step<=(dc===0&&dr===0?0:reach);step++){
           const nc=b.c+dc*step,nr=b.r+dr*step;
           if(nr<0||nr>=S.rows||nc<0||nc>=S.cols||S.grid[nr][nc]===1)break;
           S.fires.push({c:nc,r:nr,t:24});
-          if(S.grid[nr][nc]===2){
-            S.grid[nr][nc]=0;
-            S.coins.forEach(co=>{if(co.c===nc&&co.r===nr)co.rev=true;});
-            break;
-          }
+          if(S.grid[nr][nc]===2){S.grid[nr][nc]=0;S.coins.forEach(co=>{if(co.c===nc&&co.r===nr)co.rev=true;});break;}
         }
       });
       S.bombs.splice(i,1);
     }
   }
-  // Fires hurt player & banish ghosts
   for(let i=S.fires.length-1;i>=0;i--){
     const f=S.fires[i];f.t--;
     const fx=S.ox+(f.c+0.5)*S.ts,fy=S.oy+(f.r+0.5)*S.ts;
@@ -1553,35 +1485,30 @@ function updateStage7(){
     }
     if(f.t<=0)S.fires.splice(i,1);
   }
-  // Chasing Ghosts (glide through boxes menacingly to chase player!)
   S.ghosts.forEach(g=>{
     const dx=S.px-g.x,dy=S.py-g.y,dist=Math.hypot(dx,dy)||1;
     g.x+=(dx/dist)*g.spd;g.y+=(dy/dist)*g.spd;
     if(dist<26) hurtPlayer(S.px,S.py,'FANTASMA -1 VIDA!');
   });
-  // Coins
   S.coins.forEach(co=>{
     if(co.rev&&!co.got){
       const cx=S.ox+(co.c+0.5)*S.ts,cy=S.oy+(co.r+0.5)*S.ts;
       if(Math.hypot(S.px-cx,S.py-cy)<26){co.got=true;collectCoin(cx,cy,co.v);}
     }
   });
-  // Relic
   if(!S.relicGot&&S.grid[S.relCell.r][S.relCell.c]===0){
     const rx=S.ox+(S.relCell.c+0.5)*S.ts,ry=S.oy+(S.relCell.r+0.5)*S.ts;
     if(Math.hypot(S.px-rx,S.py-ry)<28){S.relicGot=true;G.relics|=(1<<6);SFX.relic();addPop(rx,ry,'RELÍQUIA!','#facc15');updateHud();}
   }
-  // Key -> Boss 7!
   if(S.grid[S.keyCell.r][S.keyCell.c]===0){
     const kx=S.ox+(S.keyCell.c+0.5)*S.ts,ky=S.oy+(S.keyCell.r+0.5)*S.ts;
     if(Math.hypot(S.px-kx,S.py-ky)<30){SFX.clear();startBoss7();}
   }
 }
 
-/* --- BOSS 7: MECA-TIGRINHO (HIGH HP + RAPID ATTACKS + FURY PHASE) --- */
+/* --- BOSS 7: MECA-TIGRINHO --- */
 function updateBoss7(){
-  const d=getDiff(),b=S.boss;
-  const mv=5.0*d.spd;
+  const d=getDiff(),b=S.boss,mv=5.0*d.spd;
   if(K.left)S.px-=mv;if(K.right)S.px+=mv;if(K.up)S.py-=mv;if(K.down)S.py+=mv;
   S.px=Math.max(45,Math.min(W*0.58,S.px));S.py=Math.max(60,Math.min(H-50,S.py));
   S.sp=Math.min(100,S.sp+0.45);
@@ -1590,20 +1517,15 @@ function updateBoss7(){
   if((J.a||K.a)&&S.cd<=0){S.cd=13;SFX.kick();S.pShots.push({x:S.px+24,y:S.py,vx:12,dmg:10,sp:false});}
   if(J.b&&S.sp>=45){S.sp-=45;SFX.coin30();S.pShots.push({x:S.px+24,y:S.py,vx:14,dmg:28,sp:true});}
 
-  // Boss movement & Fury phase (<50% HP)
   if(!b.fury&&b.hp<=b.maxHp*0.5){b.fury=true;showBanner('🔥 MECA-TIGRINHO EM FÚRIA!','#ef4444',85);SFX.explode();}
-  b.y+=b.vy*(b.fury?1.55:1);
+  b.y+=b.vy*(b.fury?1.5:1);
   if(b.y<90||b.y>H-90)b.vy*=-1;
 
-  // Rapid Boss Attacks
   b.atkT-=d.bossAtkMul*(b.fury?1.45:1);
   if(b.atkT<=0){
     b.atkT=b.fury?28:40;
     const spread=b.fury?[-2.6,0,2.6]:[-1.6,1.6];
-    spread.forEach(vy=>{
-      const bait=Math.random()<0.45;
-      S.bShots.push({x:b.x-48,y:b.y,vx:-(7.5+d.idx*1.2)*(b.fury?1.2:1),vy,bait});
-    });
+    spread.forEach(vy=>S.bShots.push({x:b.x-48,y:b.y,vx:-(7.5+d.idx*1.2)*(b.fury?1.2:1),vy,bait:Math.random()<0.45}));
   }
 
   for(let i=S.pShots.length-1;i>=0;i--){
@@ -1625,18 +1547,16 @@ function updateBoss7(){
     if(sh.x<-30||sh.y<0||sh.y>H)S.bShots.splice(i,1);
   }
   if(b.hp<=0){
-    SFX.goal();addParts(b.x,b.y,'#facc15',40,8);
-    G.pocket+=350;updateHud();
+    SFX.goal();addParts(b.x,b.y,'#facc15',40,8);G.pocket+=350;updateHud();
     showBanner('🏆 MECA-TIGRINHO DERROTADO! +350🪙','#4ade80',100);
     winStage();
   }
 }
 
-/* --- STAGE 8: HARD TOMB RAIDER 2D + 3 TIMED RIDDLES -> GIGANTE DO NATAL --- */
+/* --- STAGE 8: TOMB RAIDER 2D + 3 TIMED RIDDLES --- */
 function updateStage8(){
   if(S.riddleOpen)return;
-  const d=getDiff();
-  S.t++;
+  const d=getDiff();S.t++;
   const mv=4.2*d.spd;
   let nx=S.px+(K.left?-mv:K.right?mv:0),ny=S.py+(K.up?-mv:K.down?mv:0);
   nx=Math.max(30,Math.min(W-30,nx));ny=Math.max(45,Math.min(H-45,ny));
@@ -1644,44 +1564,29 @@ function updateStage8(){
   if(!hitWall(nx,S.py))S.px=nx;
   if(!hitWall(S.px,ny))S.py=ny;
 
-  // Fast retractable spikes
-  const cyc=Math.max(55,85-d.idx*12);
+  const cyc=Math.max(55,88-d.idx*12);
   S.spikes.forEach(sp=>{
-    const active=((S.t+sp.ph)%cyc)<cyc*0.48;
-    sp.on=active;
-    if(active&&S.px+12>sp.x&&S.px-12<sp.x+sp.w&&S.py+12>sp.y&&S.py-12<sp.y+sp.h){
-      hurtPlayer(S.px,S.py,'ESPINHOS -1 VIDA!');
-    }
+    sp.on=((S.t+sp.ph)%cyc)<cyc*0.48;
+    if(sp.on&&S.px+12>sp.x&&S.px-12<sp.x+sp.w&&S.py+12>sp.y&&S.py-12<sp.y+sp.h) hurtPlayer(S.px,S.py,'ESPINHOS -1 VIDA!');
   });
-  // Wall Dart Traps
   S.dartT-=d.bossAtkMul;
   if(S.dartT<=0){
-    S.dartT=Math.max(32,60-d.idx*10);
+    S.dartT=Math.max(32,62-d.idx*10);
     const ys=[115,270,425];
-    const dy=ys[Math.floor(Math.random()*ys.length)];
-    S.darts.push({x:W-18,y:dy,vx:-(6.5+d.idx*1.2)*d.spd});
+    S.darts.push({x:W-18,y:ys[Math.floor(Math.random()*ys.length)],vx:-(6.2+d.idx*1.2)*d.spd});
   }
   for(let i=S.darts.length-1;i>=0;i--){
     const da=S.darts[i];da.x+=da.vx;
     if(Math.hypot(S.px-da.x,S.py-da.y)<22){hurtPlayer(S.px,S.py,'DARDO -1 VIDA!');S.darts.splice(i,1);continue;}
     if(da.x<10)S.darts.splice(i,1);
   }
-  // Patrol Guardians
   S.guards.forEach(g=>{
     g.y+=g.vy;if(g.y<g.min||g.y>g.max)g.vy*=-1;
     if(Math.hypot(S.px-g.x,S.py-g.y)<28) hurtPlayer(S.px,S.py,'GUARDIÃO -1 VIDA!');
   });
-  // Coins & Relic
   S.coins.forEach(c=>{if(!c.got&&Math.hypot(S.px-c.x,S.py-c.y)<26){c.got=true;collectCoin(c.x,c.y,c.v);}});
-  if(!S.relic.got&&Math.hypot(S.px-S.relic.x,S.py-S.relic.y)<28){
-    S.relic.got=true;G.relics|=(1<<7);SFX.relic();addPop(S.relic.x,S.relic.y,'RELÍQUIA FINAL!','#facc15');updateHud();
-  }
-  // 3 Timed Riddles (15s each!)
-  S.altars.forEach((al,idx)=>{
-    if(!al.done&&Math.hypot(S.px-al.x,S.py-al.y)<34){
-      openRiddle(idx);
-    }
-  });
+  if(!S.relic.got&&Math.hypot(S.px-S.relic.x,S.py-S.relic.y)<28){S.relic.got=true;G.relics|=(1<<7);SFX.relic();addPop(S.relic.x,S.relic.y,'RELÍQUIA FINAL!','#facc15');updateHud();}
+  S.altars.forEach((al,idx)=>{if(!al.done&&Math.hypot(S.px-al.x,S.py-al.y)<34) openRiddle(idx);});
 }
 
 let riddleInterval=null;
@@ -1689,17 +1594,14 @@ function openRiddle(idx){
   S.riddleOpen=true;G.paused=true;
   const al=S.altars[idx],rd=al.riddle;
   let left=15;
-  const render=()=>{
-    openActionModal(`
-      <div class="row-between" style="margin-bottom:8px;">
-        <b style="color:var(--cyan);">🧙‍♂️ Enigma ${idx+1}/3 — Tio Marcos</b>
-        <span class="badge b-red" id="rid-t">⏱️ ${left}s</span>
-      </div>
-      <p style="font-size:14px;font-weight:700;margin-bottom:10px;">${rd.q}</p>
-      ${rd.opts.map((o,i)=>`<button class="riddle-opt" onclick="answerRiddle(${idx},${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}
-    `);
-  };
-  render();
+  openActionModal(`
+    <div class="row-between" style="margin-bottom:8px;">
+      <b style="color:var(--cyan);">🧙‍♂️ Enigma ${idx+1}/3 — Tio Marcos</b>
+      <span class="badge b-red" id="rid-t">⏱️ ${left}s</span>
+    </div>
+    <p style="font-size:14px;font-weight:700;margin-bottom:10px;">${rd.q}</p>
+    ${rd.opts.map((o,i)=>`<button class="riddle-opt" onclick="answerRiddle(${idx},${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}
+  `);
   clearInterval(riddleInterval);
   riddleInterval=setInterval(()=>{
     left--;
@@ -1713,28 +1615,25 @@ window.answerRiddle=function(idx,choice){
   closeModals();S.riddleOpen=false;G.paused=false;
   if(choice===al.riddle.ans){
     al.done=true;G.pocket+=40;SFX.coin30();addPop(al.x,al.y-20,'CORRETO +40🪙!','#4ade80');updateHud();
-    if(S.altars.every(a=>a.done)){startBoss8();}
+    if(S.altars.every(a=>a.done)) startBoss8();
   }else{
     S.px=Math.max(40,S.px-55);
     hurtPlayer(al.x,al.y,choice===-1?'TEMPO ESGOTADO -1 VIDA!':'ERRADO -1 VIDA!');
   }
 };
 
-/* --- BOSS 8: GIGANTE DO PARCELADO DE NATAL (MASSIVE HP + REGEN SHIELD + FURY) --- */
+/* --- BOSS 8: GIGANTE DO PARCELADO DE NATAL --- */
 function updateBoss8(){
-  const d=getDiff(),b=S.boss;
-  const mv=5.2*d.spd;
+  const d=getDiff(),b=S.boss,mv=5.2*d.spd;
   if(K.left)S.px-=mv;if(K.right)S.px+=mv;if(K.up)S.py-=mv;if(K.down)S.py+=mv;
   S.px=Math.max(45,Math.min(W*0.56,S.px));S.py=Math.max(60,Math.min(H-50,S.py));
   S.sp=Math.min(100,S.sp+0.5);
   if(S.cd>0)S.cd--;if(b.flash>0)b.flash--;
 
-  // Wealth boosts player attack power!
   const wBonus=Math.min(18,Math.floor(totalWealth()/200));
   if((J.a||K.a)&&S.cd<=0){S.cd=12;SFX.kick();S.pShots.push({x:S.px+24,y:S.py,vx:12.5,dmg:10+wBonus,sp:false});}
   if(J.b&&S.sp>=40){S.sp-=40;SFX.coin30();S.pShots.push({x:S.px+24,y:S.py,vx:14.5,dmg:32+wBonus*2,sp:true});}
 
-  // Regenerative Shield
   if(b.shield<=0){
     b.shRegen++;
     if(b.shRegen>220){b.shield=b.maxShield;b.shRegen=0;SFX.shield();addPop(b.x,b.y-75,'ESCUDO REGENERADO!','#38bdf8');}
@@ -1743,7 +1642,6 @@ function updateBoss8(){
   b.y+=b.vy*(b.fury?1.5:1);
   if(b.y<95||b.y>H-95)b.vy*=-1;
 
-  // High-frequency Boss Attacks
   b.atkT-=d.bossAtkMul*(b.fury?1.5:1);
   if(b.atkT<=0){
     b.atkT=b.fury?24:36;
@@ -1756,12 +1654,10 @@ function updateBoss8(){
     if(Math.hypot(sh.x-b.x,sh.y-b.y)<68){
       if(b.shield>0){
         const sd=sh.sp?sh.dmg:Math.round(sh.dmg*0.65);
-        b.shield=Math.max(0,b.shield-sd);SFX.shield();
-        addParts(sh.x,sh.y,'#38bdf8',8,4);
+        b.shield=Math.max(0,b.shield-sd);SFX.shield();addParts(sh.x,sh.y,'#38bdf8',8,4);
         if(b.shield===0) addPop(b.x,b.y-75,'ESCUDO QUEBRADO!','#4ade80');
       }else{
-        b.hp-=sh.dmg;b.flash=6;SFX.bossHit();
-        addParts(sh.x,sh.y,'#facc15',sh.sp?14:7,5);
+        b.hp-=sh.dmg;b.flash=6;SFX.bossHit();addParts(sh.x,sh.y,'#facc15',sh.sp?14:7,5);
       }
       S.pShots.splice(i,1);continue;
     }
@@ -1769,20 +1665,17 @@ function updateBoss8(){
   }
   for(let i=S.bShots.length-1;i>=0;i--){
     const sh=S.bShots[i];sh.x+=sh.vx;sh.y+=sh.vy;
-    if(Math.hypot(sh.x-S.px,sh.y-S.py)<25){
-      hurtPlayer(S.px,S.py,'PARCELA 12x -1 VIDA!');S.bShots.splice(i,1);continue;
-    }
+    if(Math.hypot(sh.x-S.px,sh.y-S.py)<25){hurtPlayer(S.px,S.py,'PARCELA 12x -1 VIDA!');S.bShots.splice(i,1);continue;}
     if(sh.x<-30||sh.y<0||sh.y>H)S.bShots.splice(i,1);
   }
   if(b.hp<=0){
-    SFX.goal();addParts(b.x,b.y,'#fde047',50,9);
-    G.pocket+=600;updateHud();
+    SFX.goal();addParts(b.x,b.y,'#fde047',50,9);G.pocket+=600;updateHud();
     showBanner('🎄 GIGANTE DERROTADO! +600🪙','#4ade80',100);
     winStage();
   }
 }
 
-/* --- STAGE 9: SECRET FAMILY BONUS STAGE --- */
+/* --- STAGE 9: SECRET FAMILY BONUS --- */
 function updateStage9(){
   S.timer-=1/60;
   const mv=6.2;
@@ -1827,7 +1720,6 @@ function render(){
     }
   }
 
-  // Particles & Popups
   G.particles.forEach(p=>{
     ctx.globalAlpha=Math.max(0,p.life/40);ctx.fillStyle=p.col;
     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
@@ -1840,7 +1732,6 @@ function render(){
   });
   ctx.globalAlpha=1;
 
-  // Center Banner
   if(G.bannerTimer>0){
     ctx.fillStyle='rgba(7,11,24,.82)';ctx.fillRect(0,H/2-46,W,92);
     ctx.strokeStyle=G.bannerCol;ctx.lineWidth=3;ctx.strokeRect(10,H/2-42,W-20,84);
@@ -1848,7 +1739,6 @@ function render(){
     ctx.fillText(G.bannerTxt,W/2,H/2);
   }
 
-  // Prepare Overlay
   if(G.prepTimer>0){
     ctx.fillStyle='rgba(5,9,22,.84)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#facc15';ctx.font='900 28px system-ui';ctx.textAlign='center';
@@ -1865,7 +1755,6 @@ function render(){
 function drawStage1(){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0ea5e9');g.addColorStop(1,'#1e3a8a');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // Parallax mountains
   ctx.fillStyle='rgba(15,23,42,.35)';
   for(let i=0;i<7;i++){const mx=i*260-(S.camX*0.25)%260;ctx.beginPath();ctx.moveTo(mx,H);ctx.lineTo(mx+130,240);ctx.lineTo(mx+260,H);ctx.fill();}
   ctx.save();ctx.translate(-S.camX,0);
@@ -1882,68 +1771,56 @@ function drawStage1(){
   });
   S.coins.forEach(c=>{if(!c.got)drawCoin(c.x,c.y,c.v,G.tick);});
   if(!S.relic.got) drawRelicCanvas(ctx,S.relic.x,S.relic.y,18,G.charId,G.tick);
-  // Goal Vault
-  ctx.fillStyle='#facc15';ctx.fillRect(S.goalX,380,60,70);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(S.goalX,380,60,70);
-  ctx.fillStyle='#0f172a';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('COFRE',S.goalX+30,420);
-  // Ghosts
+  ctx.fillStyle='#facc15';ctx.fillRect(S.goalX,380,62,70);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(S.goalX,380,62,70);
+  ctx.fillStyle='#0f172a';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('COFRE',S.goalX+31,420);
   S.ghosts.forEach(gh=>{
-    ctx.fillStyle='rgba(168,85,247,.88)';ctx.beginPath();ctx.arc(gh.x,gh.y,18,Math.PI,0);ctx.lineTo(gh.x+18,gh.y+18);ctx.lineTo(gh.x-18,gh.y+18);ctx.fill();
+    if(gh.dead)return;
+    ctx.fillStyle='rgba(168,85,247,.9)';ctx.beginPath();ctx.arc(gh.x,gh.y,19,Math.PI,0);ctx.lineTo(gh.x+19,gh.y+18);ctx.lineTo(gh.x-19,gh.y+18);ctx.fill();
+    ctx.strokeStyle='#fde047';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#fff';ctx.fillRect(gh.x-8,gh.y-6,5,5);ctx.fillRect(gh.x+3,gh.y-6,5,5);
-    ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.fillText('INFLAÇÃO',gh.x,gh.y-24);
+    ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.fillText('PULE (+70)',gh.x,gh.y-24);
   });
   drawChar(S.px,S.py,getChar(),S.facing,1.05,Math.abs(S.vx)>0.5?G.tick:0,S.invuln>0);
   ctx.restore();
-  ctx.fillStyle='#fff';ctx.font='900 18px system-ui';ctx.textAlign='left';ctx.fillText(`⏱️ ${Math.ceil(S.timer)}s`,18,32);
+  ctx.fillStyle='#fff';ctx.font='900 18px system-ui';ctx.textAlign='left';
+  ctx.fillText(`⏱️ ${Math.ceil(S.timer)}s  •  👻 Derrotados: ${G.stageGhostKills}`,18,32);
 }
 
 function drawSoccer(){
   const ch=getChar();
   ctx.fillStyle='#064e3b';ctx.fillRect(0,0,W,H);
-  // Striped pitch
   for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#15803d':'#16a34a';ctx.fillRect(60+i*84,74,84,H-118);}
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;
   ctx.strokeRect(60,74,W-120,H-118);
   ctx.beginPath();ctx.moveTo(W/2,74);ctx.lineTo(W/2,H-44);ctx.stroke();
   ctx.beginPath();ctx.arc(W/2,H/2+15,62,0,Math.PI*2);ctx.stroke();
-  // Goals
+  // Open Goals (No Goalkeepers!)
   ctx.strokeStyle='#facc15';ctx.lineWidth=4;
-  ctx.strokeRect(36,H/2-68,24,136);ctx.strokeRect(W-60,H/2-68,24,136);
-  // Scoreboard
-  ctx.fillStyle='rgba(7,11,24,.88)';ctx.fillRect(180,14,W-360,44);
+  ctx.strokeRect(36,H/2-76,24,152);ctx.strokeRect(W-60,H/2-76,24,152);
+  ctx.fillStyle='rgba(7,11,24,.88)';ctx.fillRect(160,14,W-320,44);
   ctx.fillStyle='#fff';ctx.font='900 20px system-ui';ctx.textAlign='center';
-  ctx.fillText(`${ch.name.toUpperCase()} ${S.pGoals} x ${S.eGoals} ${S.oppName.toUpperCase()}   •   ⏱️ ${Math.ceil(S.timer)}s`,W/2,42);
-  // Coins
+  ctx.fillText(`${ch.name.toUpperCase()} ${S.pGoals} x ${S.eGoals} ${S.oppName.toUpperCase()}  •  ⏱️ ${Math.ceil(S.timer)}s`,W/2,42);
   S.coins.forEach(c=>{if(!c.got)drawCoin(c.x,c.y,c.v,G.tick);});
-  // GKs
-  ctx.fillStyle='#38bdf8';ctx.fillRect(68,S.pgky-18,16,36);
-  ctx.fillStyle='#facc15';ctx.fillRect(W-84,S.gky-18,16,36);
-  // Opponent
   drawChar(S.ex,S.ey,{type:'soccer',c1:S.oppCol,c2:'#111827',acc:'#fff',skin:'#f1c27d',hair:'#1e293b'},-1,1,G.tick,false);
-  // Player
   drawChar(S.px,S.py,ch,S.facing,1.05,G.tick,S.invuln>0);
-  // Ball
   ctx.fillStyle='#fff';ctx.strokeStyle='#111827';ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(S.bx,S.by,11,0,Math.PI*2);ctx.fill();ctx.stroke();
-  // Special Bar
-  ctx.fillStyle='#0f172a';ctx.fillRect(60,H-26,180,14);
-  ctx.fillStyle=S.sp>=50?'#facc15':'#38bdf8';ctx.fillRect(60,H-26,1.8*S.sp,14);
+  ctx.fillStyle='#0f172a';ctx.fillRect(60,H-26,190,14);
+  ctx.fillStyle=S.sp>=45?'#facc15':'#38bdf8';ctx.fillRect(60,H-26,1.9*S.sp,14);
   ctx.fillStyle='#fff';ctx.font='800 10px system-ui';ctx.textAlign='left';ctx.fillText(`ESPECIAL (B): ${Math.floor(S.sp)}%`,66,H-16);
 }
 
 function drawDance(){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4c1d95');g.addColorStop(1,'#090d1f');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // Stage curtains & spotlights
   ctx.fillStyle='#7f1d1d';ctx.fillRect(0,0,90,H);ctx.fillRect(W-90,0,90,H);
   const hitY=445;
-  // Lanes
   S.lanes.forEach((lx,i)=>{
     ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(lx-38,50,76,H-60);
     ctx.strokeStyle=S.cols[i];ctx.lineWidth=3;ctx.beginPath();ctx.arc(lx,hitY,30,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(S.syms[i],lx,hitY);
   });
-  // Notes
   S.notes.forEach(n=>{
     const lx=S.lanes[n.lane];
     ctx.fillStyle=S.cols[n.lane];ctx.beginPath();ctx.arc(lx,n.y,25,0,Math.PI*2);ctx.fill();
@@ -1951,7 +1828,6 @@ function drawDance(){
     ctx.fillStyle='#fff';ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(S.syms[n.lane],lx,n.y);
   });
-  // Dancer in center + Judges if Supreme
   drawChar(W/2,265,getChar(),1,1.65,G.tick,S.invuln>0);
   const acc=S.total?Math.round((S.hits/S.total)*100):100;
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(140,10,W-280,40);
@@ -1963,7 +1839,6 @@ function drawStage3(){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7c2d12');g.addColorStop(.6,'#c2410c');g.addColorStop(1,'#1e293b');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#334155';ctx.fillRect(0,420,W,120);
-  // HP Bars
   const p=S.p,e=S.e;
   ctx.fillStyle='#0f172a';ctx.fillRect(40,24,350,24);ctx.fillRect(W-390,24,350,24);
   ctx.fillStyle='#22c55e';ctx.fillRect(40,24,350*Math.max(0,p.hp/p.maxHp),24);
@@ -1971,33 +1846,22 @@ function drawStage3(){
   ctx.fillStyle='#fff';ctx.font='900 14px system-ui';ctx.textAlign='left';ctx.fillText(`${getChar().name} (${S.pWins})`,46,41);
   ctx.textAlign='right';ctx.fillText(`MESTRE DO IMPULSO (${S.eWins})`,W-46,41);
   ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillStyle='#facc15';ctx.fillText(`ROUND ${S.round}`,W/2,42);
-  // Special bar
   ctx.fillStyle='#0f172a';ctx.fillRect(40,56,220,12);ctx.fillStyle='#38bdf8';ctx.fillRect(40,56,2.2*p.sp,12);
-  // Coins
   S.coins.forEach(c=>{if(!c.got)drawCoin(c.x,c.y,c.v,G.tick);});
-  // Fighters
   drawChar(p.x,p.y,getChar(),p.facing,1.7,p.atk>0?G.tick*2:0,S.invuln>0);
   if(p.blk){ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y-10,48,0,Math.PI*2);ctx.stroke();}
   drawChar(e.x,e.y,{type:'soccer',c1:'#991b1b',c2:'#111827',acc:'#facc15',skin:'#d6a57a',hair:'#000'},e.facing,1.7,e.atk>0?G.tick*2:0,false);
   if(e.blk>0){ctx.strokeStyle='#facc15';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y-10,50,0,Math.PI*2);ctx.stroke();}
-  // Projectiles
-  S.proj.forEach(pr=>{
-    ctx.fillStyle=pr.own==='p'?'#38bdf8':'#ef4444';
-    ctx.beginPath();ctx.arc(pr.x,pr.y,15,0,Math.PI*2);ctx.fill();
-  });
+  S.proj.forEach(pr=>{ctx.fillStyle=pr.own==='p'?'#38bdf8':'#ef4444';ctx.beginPath();ctx.arc(pr.x,pr.y,15,0,Math.PI*2);ctx.fill();});
 }
 
 function drawStage4(){
-  // Sky & Pseudo-3D Road
   const g=ctx.createLinearGradient(0,0,0,220);g.addColorStop(0,'#0284c7');g.addColorStop(1,'#7dd3fc');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,220);
   ctx.fillStyle='#15803d';ctx.fillRect(0,220,W,H-220);
-  // Road trapezoid
   ctx.fillStyle='#334155';ctx.beginPath();ctx.moveTo(W/2-70,220);ctx.lineTo(W/2+70,220);ctx.lineTo(W-90,H);ctx.lineTo(90,H);ctx.closePath();ctx.fill();
-  // Stripes
   for(let i=0;i<10;i++){
-    const z=((i*35-(S.dist%35))+350)%350;
-    const p=z/350,y=220+p*p*(H-220),rw=70+p*p*(W/2-160);
+    const z=((i*35-(S.dist%35))+350)%350,p=z/350,y=220+p*p*(H-220),rw=70+p*p*(W/2-160);
     ctx.fillStyle=i%2?'#facc15':'#fff';ctx.fillRect(W/2-3,y,6,4+p*14);
     ctx.fillStyle=i%2?'#ef4444':'#fff';ctx.fillRect(W/2-rw-10,y,10,5+p*14);ctx.fillRect(W/2+rw,y,10,5+p*14);
   }
@@ -2015,26 +1879,22 @@ function drawStage4(){
   });
   S.coins.forEach(c=>{if(c.got)return;const r=proj(c.z,c.x);if(r)drawCoin(r.sx,r.sy-16*r.sc,c.v,G.tick);});
   S.portals.forEach(p=>{if(p.got)return;const r=proj(p.z,p.x);if(r)drawRelicCanvas(ctx,r.sx,r.sy-26*r.sc,18*r.sc,G.charId,G.tick);});
-  // Kart
   const kx=W/2+S.px*290;
   ctx.fillStyle=getChar().c1;ctx.fillRect(kx-28,430,56,36);ctx.fillStyle='#111827';ctx.fillRect(kx-34,435,10,26);ctx.fillRect(kx+24,435,10,26);
   drawChar(kx,424,getChar(),1,0.9,0,S.invuln>0);
-  // Progress & Turbo
   const pct=Math.min(100,Math.round((S.dist/S.goal)*100));
-  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(16,14,260,34);
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(16,14,270,34);
   ctx.fillStyle='#fff';ctx.font='900 15px system-ui';ctx.textAlign='left';ctx.fillText(`🏁 ${pct}%  •  ⚡ TURBO ${Math.floor(S.turbo)}%  •  ⏱️ ${Math.ceil(S.timer)}s`,24,36);
 }
 
 function drawStage5(){
   ctx.fillStyle='#14532d';ctx.fillRect(0,0,W,H);
-  // Storm circle
   ctx.save();
   ctx.fillStyle='rgba(147,51,234,.42)';ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation='destination-out';
   ctx.beginPath();ctx.arc(W/2,H/2,S.stormR,0,Math.PI*2);ctx.fill();
   ctx.restore();
   ctx.strokeStyle='#d8b4fe';ctx.lineWidth=4;ctx.beginPath();ctx.arc(W/2,H/2,S.stormR,0,Math.PI*2);ctx.stroke();
-
   S.coins.forEach(c=>{if(!c.got)drawCoin(c.x,c.y,c.v,G.tick);});
   if(!S.relic.got) drawRelicCanvas(ctx,S.relic.x,S.relic.y,17,G.charId,G.tick);
   S.crates.forEach(cr=>{
@@ -2082,7 +1942,6 @@ function drawStage7(){
       ctx.fillStyle='#fde68a';ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.fillText('DÍVIDA',x+S.ts/2,y+S.ts/2+3);
     }
   }
-  // Key & Relic when uncovered
   if(S.grid[S.keyCell.r][S.keyCell.c]===0){
     const kx=S.ox+(S.keyCell.c+0.5)*S.ts,ky=S.oy+(S.keyCell.r+0.5)*S.ts;
     ctx.font='28px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔑',kx,ky);
@@ -2097,10 +1956,7 @@ function drawStage7(){
     ctx.beginPath();ctx.arc(bx,by,15,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#facc15';ctx.fillRect(bx-2,by-20,4,7);
   });
-  S.fires.forEach(f=>{
-    ctx.fillStyle='rgba(249,115,22,.85)';ctx.fillRect(S.ox+f.c*S.ts+2,S.oy+f.r*S.ts+2,S.ts-4,S.ts-4);
-  });
-  // Chasing Ghosts
+  S.fires.forEach(f=>{ctx.fillStyle='rgba(249,115,22,.85)';ctx.fillRect(S.ox+f.c*S.ts+2,S.oy+f.r*S.ts+2,S.ts-4,S.ts-4);});
   S.ghosts.forEach(g=>{
     ctx.fillStyle='rgba(192,132,252,.9)';ctx.beginPath();ctx.arc(g.x,g.y,17,Math.PI,0);ctx.lineTo(g.x+17,g.y+16);ctx.lineTo(g.x-17,g.y+16);ctx.fill();
     ctx.fillStyle='#111827';ctx.fillRect(g.x-7,g.y-5,5,5);ctx.fillRect(g.x+2,g.y-5,5,5);
@@ -2113,12 +1969,10 @@ function drawStage7(){
 function drawBoss7(){
   const b=S.boss;
   ctx.fillStyle='#1c0929';ctx.fillRect(0,0,W,H);
-  // Boss HP Bar
   ctx.fillStyle='#0f172a';ctx.fillRect(160,16,W-320,24);
   ctx.fillStyle=b.fury?'#ef4444':'#f59e0b';ctx.fillRect(160,16,(W-320)*Math.max(0,b.hp/b.maxHp),24);
   ctx.fillStyle='#fff';ctx.font='900 14px system-ui';ctx.textAlign='center';
   ctx.fillText(`🐯 MECA-TIGRINHO ${b.fury?'(FÚRIA!)':''} — ${Math.max(0,Math.ceil(b.hp))}/${b.maxHp}`,W/2,33);
-  // Boss Sprite
   ctx.save();ctx.translate(b.x,b.y);
   ctx.fillStyle=b.flash>0?'#fff':'#f97316';ctx.beginPath();ctx.arc(0,0,58,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#fde047';ctx.lineWidth=4;ctx.stroke();
@@ -2128,8 +1982,7 @@ function drawBoss7(){
   ctx.restore();
   S.pShots.forEach(s=>{ctx.fillStyle=s.sp?'#38bdf8':'#facc15';ctx.beginPath();ctx.arc(s.x,s.y,s.sp?14:8,0,Math.PI*2);ctx.fill();});
   S.bShots.forEach(s=>{
-    ctx.fillStyle=s.bait?'#eab308':'#ef4444';
-    ctx.fillRect(s.x-15,s.y-15,30,30);
+    ctx.fillStyle=s.bait?'#eab308':'#ef4444';ctx.fillRect(s.x-15,s.y-15,30,30);
     ctx.fillStyle='#fff';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText(s.bait?'BAÚ':'⚡',s.x,s.y+4);
   });
   drawChar(S.px,S.py,getChar(),1,1.1,G.tick,S.invuln>0);
@@ -2137,26 +1990,19 @@ function drawBoss7(){
 
 function drawStage8(){
   ctx.fillStyle='#291d12';ctx.fillRect(0,0,W,H);
-  // Stone tiles
   ctx.strokeStyle='rgba(255,255,255,.05)';
   for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
   for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  // Walls
   ctx.fillStyle='#57534e';S.walls.forEach(w=>{ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#a8a29e';ctx.lineWidth=2;ctx.strokeRect(w.x,w.y,w.w,w.h);});
-  // Spikes
   S.spikes.forEach(sp=>{
     ctx.fillStyle=sp.on?'#dc2626':'#44403c';ctx.fillRect(sp.x,sp.y,sp.w,sp.h);
-    ctx.fillStyle='#fff';ctx.font='900 16px system-ui';ctx.textAlign='center';
-    ctx.fillText(sp.on?'▲▲':'··',sp.x+sp.w/2,sp.y+sp.h/2+6);
+    ctx.fillStyle='#fff';ctx.font='900 16px system-ui';ctx.textAlign='center';ctx.fillText(sp.on?'▲▲':'··',sp.x+sp.w/2,sp.y+sp.h/2+6);
   });
-  // Darts
   S.darts.forEach(da=>{ctx.fillStyle='#facc15';ctx.fillRect(da.x-14,da.y-3,28,6);});
-  // Guards
   S.guards.forEach(g=>{
     ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(g.x,g.y,18,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.fillText('💀',g.x,g.y+5);
   });
-  // Riddle Altars
   S.altars.forEach((al,i)=>{
     ctx.fillStyle=al.done?'#22c55e':'#38bdf8';ctx.beginPath();ctx.arc(al.x,al.y,24,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
@@ -2173,7 +2019,6 @@ function drawStage8(){
 function drawBoss8(){
   const b=S.boss;
   ctx.fillStyle='#17081c';ctx.fillRect(0,0,W,H);
-  // Boss HP & Shield
   ctx.fillStyle='#0f172a';ctx.fillRect(140,14,W-280,24);
   ctx.fillStyle=b.fury?'#ef4444':'#dc2626';ctx.fillRect(140,14,(W-280)*Math.max(0,b.hp/b.maxHp),24);
   ctx.fillStyle='#fff';ctx.font='900 14px system-ui';ctx.textAlign='center';
@@ -2210,8 +2055,7 @@ function drawStage9(){
 function winStage(){
   if(G.stageWon)return;
   G.stageWon=true;G.running=false;SFX.goal();
-  const ch=getChar();
-  showBanner(ch.cheer,'#facc15',100);
+  showBanner(getChar().cheer,'#facc15',100);
   setTimeout(()=>{
     if(G.stage===9||(G.stage===8&&countRelics()<3)){openCampaignFinish();}
     else openVault();
@@ -2219,12 +2063,11 @@ function winStage(){
 }
 
 function openVault(){
-  const d=getDiff(),ch=getChar(),st=STAGES[G.stage-1],mt=MENTORS[st.mentor];
+  const d=getDiff(),st=STAGES[G.stage-1],mt=MENTORS[st.mentor];
   const pct=G.stageAvail>0?Math.min(100,Math.round((G.stageCap/G.stageAvail)*100)):100;
   const totPct=G.totAvail>0?Math.min(100,Math.round((G.totCap/G.totAvail)*100)):100;
   const motiv=pct>=85?'🔥 ESPETACULAR! Aproveitamento de mestre!':(pct>=60?'⭐ MUITO BEM! Excelente disciplina na captura!':'💪 BOM AVANÇO! Na próxima fase tente capturar ainda mais moedas!');
 
-  // Apply 5-year compounding on existing investments
   const events=[];
   let stockRate=0.45,infRate=0.15,vacLoss=0;
   if(G.stage>=4){
@@ -2241,11 +2084,9 @@ function openVault(){
   G.reserve+=intRes;G.fixed+=intFix;G.stocks=Math.max(0,G.stocks+intStk);G.pocket+=rent;
   const gainTotal=intRes+intFix+intStk+rent;
 
-  // Debt installment
   let debtMsg='';
   if(G.debtTurns>0){G.debtTurns--;G.pocket=Math.max(0,G.pocket-15);debtMsg='⛓️ Parcela do Bloco Parcelado descontada: -15🪙.';}
 
-  // Scaled Emergency (F4+)
   let emergMsg='';
   if(G.stage>=4){
     const cost=G.stage>=6?Math.round(d.emergBase*1.5):d.emergBase;
@@ -2254,68 +2095,64 @@ function openVault(){
       emergMsg=`🛡️ Imprevisto (-${cost}🪙) absorvido pela Reserva da Tia Vanessa! Bônus +15🪙!`;
     }else{
       const miss=cost-G.reserve;G.reserve=0;
-      const fine=Math.round(miss*1.25);
-      deductWealth(fine);
+      const fine=Math.round(miss*1.25);deductWealth(fine);
       emergMsg=`⛈️ Imprevisto (-${cost}🪙) SEM reserva! Resgate forçado com multa (-${fine}🪙).`;
     }
   }
 
-  // Inflation on leftover pocket? Applied when advancing if uninvested!
   const startPocket=Math.round(G.pocket);
   saveGame();
 
   document.getElementById('hud').style.display='none';
   document.getElementById('controls').style.display='none';
-  const el=document.getElementById('scr-vault');
-  el.classList.add('active');
+  document.getElementById('scr-vault').classList.add('active');
 
-  window._vaultState={startPocket,infRate,pct,investedNow:0};
-  renderVaultScreen(mt,st,pct,totPct,motiv,events,emergMsg,debtMsg,gainTotal);
+  window._vs={startPocket,infRate,pct,totPct,motiv,events,emergMsg,debtMsg,gainTotal,investedNow:0,mt,st};
+  renderVaultScreen();
 }
 
-function renderVaultScreen(mt,st,pct,totPct,motiv,events,emergMsg,debtMsg,gainTotal){
-  const d=getDiff(),ch=getChar();
-  const base=Math.max(1,G.totalPut),tw=totalWealth(),juros=Math.max(0,tw-G.totalPut);
+function renderVaultScreen(){
+  const d=getDiff(),ch=getChar(),vs=window._vs;
+  const tw=totalWealth(),juros=Math.max(0,tw-G.totalPut);
   const baseW=tw>0?Math.min(100,Math.round((G.totalPut/tw)*100)):100;
-  const intW=100-baseW;
-  const pw=makePassword();
+  const intW=100-baseW,pw=makePassword();
 
-  const el=document.getElementById('scr-vault');
-  el.innerHTML=`
+  document.getElementById('scr-vault').innerHTML=`
     <div style="text-align:center;margin-bottom:8px;">
       <span class="badge b-gold">${ch.cheer}</span>
       <h2 style="font-size:20px;margin-top:4px;">🏦 COFRE — Fim da Fase ${G.stage} (${G.stage*5} Anos)</h2>
-      <div style="font-size:12px;color:${mt.c};font-weight:700;">${mt.name}: "${st.tip}"</div>
+      <div style="font-size:12px;color:${vs.mt.c};font-weight:700;">${vs.mt.name}: "${vs.st.tip}"</div>
     </div>
 
     <div class="card">
       <div class="sec-title">📊 Relatório de Aproveitamento na Fase</div>
       <div class="row-between"><span>Moedas de 10🪙 capturadas:</span><b>${G.stageC10} unid. (${G.stageC10*10}🪙)</b></div>
       <div class="row-between"><span>Moedas de 30💎 capturadas:</span><b style="color:#38bdf8;">${G.stageC30} unid. (${G.stageC30*30}🪙)</b></div>
-      <div class="row-between"><span>Capturado vs. Disponível:</span><b>${G.stageCap} / ${G.stageAvail||G.stageCap} (${pct}%)</b></div>
-      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#38bdf8,#22c55e);"></div></div>
-      <div style="font-size:11px;color:#fde047;font-weight:700;">${motiv}</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:3px;">Aproveitamento geral da jornada: <b>${totPct}%</b></div>
+      ${G.stageGhostKills>0?`<div class="row-between"><span>👻 Fantasmas derrotados (+70🪙):</span><b style="color:#4ade80;">${G.stageGhostKills} (+${G.stageGhostKills*70}🪙)</b></div>`:''}
+      <div class="row-between"><span>Moedas capturadas vs. disponíveis:</span><b>${G.stageCap} / ${G.stageAvail||G.stageCap} (${vs.pct}%)</b></div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${vs.pct}%;background:linear-gradient(90deg,#38bdf8,#22c55e);"></div></div>
+      <div style="font-size:11px;color:#fde047;font-weight:700;">${vs.motiv}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">Aproveitamento geral da jornada: <b>${vs.totPct}%</b></div>
     </div>
 
     <div class="card">
-      <div class="sec-title">📈 Evolução dos 5 Anos (+${gainTotal}🪙 em rendimentos)</div>
-      ${events.map(ev=>`<div style="font-size:11px;color:#fde047;margin-bottom:4px;">${ev}</div>`).join('')}
-      ${emergMsg?`<div style="font-size:11px;color:#4ade80;margin-bottom:4px;">${emergMsg}</div>`:''}
-      ${debtMsg?`<div style="font-size:11px;color:#f87171;margin-bottom:4px;">${debtMsg}</div>`:''}
+      <div class="sec-title">📈 Evolução dos 5 Anos (+${vs.gainTotal}🪙 em rendimentos)</div>
+      ${vs.events.map(ev=>`<div style="font-size:11px;color:#fde047;margin-bottom:4px;">${ev}</div>`).join('')}
+      ${vs.emergMsg?`<div style="font-size:11px;color:#4ade80;margin-bottom:4px;">${vs.emergMsg}</div>`:''}
+      ${vs.debtMsg?`<div style="font-size:11px;color:#f87171;margin-bottom:4px;">${vs.debtMsg}</div>`:''}
       <div class="row-between"><span>Patrimônio Investido Total:</span><b style="color:#4ade80;font-size:15px;">${tw}🪙</b></div>
       <div class="two-bar"><div class="tb-base" style="width:${baseW}%"></div><div class="tb-int" style="width:${intW}%"></div></div>
       <div class="row-between" style="font-size:11px;"><span style="color:#38bdf8;">■ Guardado: ${G.totalPut}🪙</span><span style="color:#facc15;">■ Juros Criados: +${juros}🪙</span></div>
     </div>
 
     <div class="card">
-      <div class="sec-title">💰 Pague-se Primeiro — Saldo no Bolso: <span style="color:#facc15;" id="v-pock">${Math.round(G.pocket)}🪙</span></div>
-      <p style="font-size:11px;color:#f87171;margin-bottom:8px;">⚠️ Dinheiro deixado no bolso sofrerá inflação (-${Math.round(window._vaultState.infRate*100)}%) ao avançar!</p>
+      <div class="sec-title">💰 Pague-se Primeiro — Saldo no Bolso: <span style="color:#facc15;">${Math.round(G.pocket)}🪙</span></div>
+      <p style="font-size:11px;color:#f87171;margin-bottom:8px;">⚠️ Dinheiro deixado no bolso sofrerá inflação (-${Math.round(vs.infRate*100)}%) ao avançar!</p>
       <div class="grid2">
         <button class="btn btn-cyan btn-sm" onclick="vaultAct('fixed',50)">📈 +50 Renda Fixa (+${Math.round(d.rfRate*100)}%)</button>
         <button class="btn btn-cyan btn-sm" onclick="vaultAct('fixed',99999)">📈 TUDO na Renda Fixa</button>
         ${G.stage>=3?`<button class="btn btn-green btn-sm" onclick="vaultAct('res',50)">🛡️ +50 Reserva (Tia Vanessa)</button>`:''}
-        ${G.stage>=4?`<button class="btn btn-gold btn-sm" onclick="vaultAct('prop',250)">🏠 Comprar Imóvel (250🪙 → +50/fase)</button>`:''}
+        ${G.stage>=4?`<button class="btn btn-gold btn-sm" onclick="vaultAct('prop',250)">🏠 Imóvel (250🪙 → +50/fase)</button>`:''}
         ${G.stage>=6?`<button class="btn btn-purple btn-sm" onclick="vaultAct('stk',50)">⚡ +50 Ações (Variável)</button>`:''}
       </div>
       <div class="row-between" style="margin-top:8px;font-size:11px;color:#cbd5e1;">
@@ -2340,29 +2177,23 @@ function renderVaultScreen(mt,st,pct,totPct,motiv,events,emergMsg,debtMsg,gainTo
 window.vaultAct=function(type,amt){
   if(type==='prop'){
     if(G.pocket<250){SFX.fail();return;}
-    G.pocket-=250;G.props++;G.totalPut+=250;window._vaultState.investedNow+=250;SFX.coin30();
+    G.pocket-=250;G.props++;G.totalPut+=250;window._vs.investedNow+=250;SFX.coin30();
   }else{
     const v=Math.min(Math.round(G.pocket),amt);if(v<=0)return;
-    G.pocket-=v;G.totalPut+=v;window._vaultState.investedNow+=v;
+    G.pocket-=v;G.totalPut+=v;window._vs.investedNow+=v;
     if(type==='fixed')G.fixed+=v;else if(type==='res')G.reserve+=v;else if(type==='stk')G.stocks+=v;
     SFX.coin10();
   }
-  const st=STAGES[G.stage-1],mt=MENTORS[st.mentor];
-  const pct=window._vaultState.pct,totPct=G.totAvail?Math.min(100,Math.round((G.totCap/G.totAvail)*100)):100;
-  renderVaultScreen(mt,st,pct,totPct,'Excelente escolha ao investir antes de gastar!',[],'','',0);
+  renderVaultScreen();
 };
 
 window.advanceFromVault=function(){
-  const vs=window._vaultState;
-  // Constancy bonus (Tia Lane): >=60% stage capture AND invested >=30% of pocket
+  const vs=window._vs;
   if(vs.pct>=60&&vs.startPocket>0&&vs.investedNow>=vs.startPocket*0.3){
-    G.streak++;
-    if(G.streak>=2){G.fixed+=20;G.totalPut+=20;}
+    G.streak++;if(G.streak>=2){G.fixed+=20;G.totalPut+=20;}
   }else G.streak=0;
-  // Inflation on uninvested pocket
   G.pocket=Math.round(G.pocket*(1-vs.infRate));
-  G.stage++;
-  saveGame();
+  G.stage++;saveGame();
   if(G.stage===9&&countRelics()<3){openCampaignFinish();return;}
   startStage(G.stage);
 };
@@ -2398,7 +2229,7 @@ function openCampaignFinish(){
       <p style="font-size:12px;color:#e2e8f0;margin-bottom:10px;">
         ${metGoal
           ?`PARABÉNS! Você superou a meta de <b>${d.supGoal}🪙</b> e desbloqueou o Modo Supremo de ${ch.name}!`
-          :`Para desbloquear o Modo Supremo no nível ${d.name}, você precisa atingir pelo menos <b>${d.supGoal}🪙</b> de patrimônio (você atingiu ${tw}🪙). Tente investir ainda mais cedo!`}
+          :`Para desbloquear o Modo Supremo no nível ${d.name}, você precisa atingir pelo menos <b>${d.supGoal}🪙</b> de patrimônio (você atingiu ${tw}🪙).`}
       </p>
       ${metGoal?`<button class="btn btn-purple" onclick="startSupremeMode()">👑 JOGAR MODO SUPREMO AGORA</button>`:''}
     </div>
@@ -2419,7 +2250,7 @@ window.startSupremeStep=function(step){
   G.prepTimer=115;
   const titles=ch.type==='soccer'?['Quartas — Campeão Asiático','Semifinal — Campeão Américas','GRANDE FINAL — Gigante Europeu']:['Gala 1 — Valsa das Flores (Mín 7.0)','Gala 2 — O Lago dos Cisnes (Mín 8.0)','GRANDE FINAL — Ópera (Mín 9.0)'];
   G.prepTitle=titles[step];
-  G.prepSub=ch.type==='soccer'?'Vença a partida! Gols sofridos tiram 1 VIDA!':'Acerte as notas e conquiste a aprovação das 3 Juradas!';
+  G.prepSub=ch.type==='soccer'?'Futebol 1x1 SEM GOLEIROS! Gols sofridos tiram 1 VIDA!':'Acerte as notas e conquiste a aprovação das 3 Juradas!';
   showPlayUI();
   if(ch.type==='soccer') initSoccerMatch(true,step); else initDanceStage(true,step);
   updateHud();
@@ -2428,12 +2259,10 @@ window.startSupremeStep=function(step){
 function winSupremeStep(pts,judgeAvg=null){
   if(G.stageWon)return;
   G.stageWon=true;G.running=false;SFX.goal();
-  const prize=300+G.supStep*200;
-  const rent=G.props*60;
+  const prize=300+G.supStep*200,rent=G.props*60;
   const cur=G.supStartWealth+G.supPrizes+G.supRent+G.supInt;
-  const interest=Math.round(cur*0.25); // +25% compounding per stage
-  G.supPrizes+=prize;G.supRent+=rent;G.supInt+=interest;
-  G.supScore+=pts;
+  const interest=Math.round(cur*0.25);
+  G.supPrizes+=prize;G.supRent+=rent;G.supInt+=interest;G.supScore+=pts;
   const ch=getChar();
   showBanner(judgeAvg?`NOTA ${judgeAvg} — ${ch.cheer}`:`VITÓRIA! ${ch.cheer}`,'#facc15',100);
   setTimeout(()=>{
@@ -2480,8 +2309,7 @@ function openSupremeBalance(){
 
 /* ==================== UI / MENU / MODALS ==================== */
 function renderMenu(){
-  const cg=document.getElementById('char-grid');
-  cg.innerHTML=CHARS.map(c=>`
+  document.getElementById('char-grid').innerHTML=CHARS.map(c=>`
     <div class="char-card ${G.charId===c.id?'sel':''}" onclick="selectChar('${c.id}')">
       <div>${getRelicSvg(c.id,24)}</div>
       <div class="char-name">${c.name} <small style="color:var(--muted);">(${c.age})</small></div>
@@ -2489,8 +2317,7 @@ function renderMenu(){
     </div>
   `).join('');
 
-  const dg=document.getElementById('diff-grid');
-  dg.innerHTML=DIFFS.map(d=>`
+  document.getElementById('diff-grid').innerHTML=DIFFS.map(d=>`
     <div class="diff-btn ${G.diffId===d.id?'sel':''}" onclick="selectDiff('${d.id}')">
       <b>${d.name}</b><span style="color:var(--muted);">${d.tag}</span>
     </div>
@@ -2521,6 +2348,7 @@ function openActionModal(html){
 window.closeModals=function(){
   document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('active'));
 };
+window.resumeGame=function(){closeModals();G.paused=false;};
 
 function togglePause(){
   if(!G.running)return;
@@ -2529,20 +2357,16 @@ function togglePause(){
     openActionModal(`
       <h3 style="text-align:center;color:var(--gold);margin-bottom:12px;">⏸️ JOGO PAUSADO</h3>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-green" onclick="closeModals();G.paused=false;">▶ Continuar</button>
-        <button class="btn btn-cyan" onclick="closeModals();openGloss();">📖 Abrir Glossário</button>
-        <button class="btn btn-dark" onclick="closeModals();goMenu();">🏠 Sair para o Menu</button>
+        <button class="btn btn-green" onclick="resumeGame()">▶ Continuar</button>
+        <button class="btn btn-cyan" onclick="closeModals();openGloss()">📖 Abrir Glossário</button>
+        <button class="btn btn-dark" onclick="closeModals();goMenu()">🏠 Sair para o Menu</button>
       </div>
     `);
   }else closeModals();
 }
 
-// Glossary
 let gCat='Todas',gMaxLvl=2;
-window.openGloss=function(){
-  document.getElementById('mod-gloss').classList.add('active');
-  renderGloss();
-};
+window.openGloss=function(){document.getElementById('mod-gloss').classList.add('active');renderGloss();};
 function renderGloss(){
   const cats=['Todas','Base','Investimentos','Indicadores','Armadilhas'];
   document.getElementById('g-tabs').innerHTML=cats.map(c=>`<div class="tab ${gCat===c?'on':''}" onclick="setGCat('${c}')">${c}</div>`).join('');
@@ -2560,7 +2384,6 @@ document.getElementById('g-search').addEventListener('input',renderGloss);
 document.getElementById('g-lvl-all').onclick=()=>{gMaxLvl=2;document.getElementById('g-lvl-all').className='btn btn-sm btn-cyan';document.getElementById('g-lvl-basic').className='btn btn-sm btn-dark';renderGloss();};
 document.getElementById('g-lvl-basic').onclick=()=>{gMaxLvl=1;document.getElementById('g-lvl-basic').className='btn btn-sm btn-cyan';document.getElementById('g-lvl-all').className='btn btn-sm btn-dark';renderGloss();};
 
-// Hall of Fame
 window.renderHall=function(tab){
   document.getElementById('ht-camp').classList.toggle('on',tab==='camp');
   document.getElementById('ht-sup').classList.toggle('on',tab==='sup');
@@ -2579,7 +2402,6 @@ window.renderHall=function(tab){
   `).join(''):'<p style="text-align:center;color:var(--muted);padding:16px;">Nenhum recorde salvo ainda. Jogue para estrear o Hall da Fama!</p>';
 };
 
-// Buttons
 document.getElementById('btn-start').onclick=()=>{
   SFX.init();
   G.reserve=0;G.fixed=0;G.stocks=0;G.props=0;G.debtTurns=0;G.streak=0;
